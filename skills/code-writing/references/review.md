@@ -18,7 +18,8 @@ A finding is a real problem in one of these:
 Not findings:
 
 - **Low-value config nitpicks.** A redundant `tsconfig` exclude or a harmless ignore entry.
-- **Refinements that cost more than they give.** Do not add runtime cloning or extra state to make a dev-only warning more precise.
+- **Refinements that cost more than they give, and notes with little benefit.** Judge each note, tell the user the verdict, and when a fix is wanted keep it to the stated range, because a dev-only warning does not justify runtime cloning or extra state.
+- **Findings that lint, the formatter, the typechecker or existing tests already catch.** The same goes for intended behaviour, so leave them out, or list them in one nitpick line at the end.
 - **Features that are used.** A bloat audit removes dead or misplaced code, not props that callers rely on.
 - **Code the user changed on purpose.**
 - **"Another library does it differently."** Argue from this repo's measured constraints (bundle size, coupling, maintenance), not from what an unrelated project does.
@@ -29,16 +30,17 @@ Keep project-specific workarounds scoped to the file or project that needs them.
 
 - **Fix confirmed findings in place.** Do not hand back a list of findings to approve. Fix them and re-verify. Bring the user only the decisions that are theirs, one at a time.
 - **When the user asks "why does X do this?" about a rule break, fix it.** The question is the request.
-- **Verify every reviewer or subagent finding before acting on it.** A finding is a claim. Check it against the source, the types and the rules. Ask reviewers for evidence: command output, the package source they opened, a grep.
+- **Verify every reviewer or subagent finding before acting on it, and read the related files before flagging your own.** A finding is a claim, so check it against the source, the types, the contract and the rules. Ask reviewers for evidence: command output, the package source they opened, a grep. Judge a thread that depends on codebase understanding only after tracing the components.
+- **Label a suggestion as a suggestion.** Only a defect is a bug, and severity follows from that.
 - **Log redesigns and deeper debt instead of rewriting during review.** Write the item with the file, line and the observable outcome where the project keeps its issues (often `todo.md`). Build it only after approval.
-- **Fix every instance, not the one named.** A bug in one dropdown means checking every sibling input. A flagged comment means auditing every comment the change added.
+- **Fix every instance, not the one named.** A bug in one dropdown means checking every sibling input. A flagged comment means auditing every comment the change added. When the user names one target and excludes the siblings, that instruction narrows the task and wins, and the hand-back names the siblings you skipped.
 - **Clear recurring legacy debt early in a migration,** before later phases multiply it.
 
 ## Provenance
 
 - **Read the real diff before blaming code.** `git show HEAD`, `git log -p` or the diff against the base branch. A reordered function looks new in a working-tree diff.
 - **Keep old problems out of your findings.** A limitation that existed before the branch is not the branch's regression.
-- **Question large growth.** Many more added lines than removed lines suggests bloat or generated code nobody pruned.
+- **Question large growth.** A fix with more added lines than removed lines, or a diff far larger than the root cause needs, is over-reach, so shrink it before you show it.
 - **After a large refactor or port, say what behaviour changed and what stayed the same.**
 - **Do not flag wide auto-formatting changes** as findings.
 
@@ -54,6 +56,8 @@ Do this before the user first sees the code, not after they ask.
 - **Check the cost of every added line.** How often does this hook fire? What layout does this pass read and write? Did a review fix add a reflow or block a thread?
 - **Before release work, audit exports, defaults and templates** for stale defaults and missing subpath exports.
 - **Test doubtful findings by running the code** before changing working code because of them.
+- **Ask of every async handler and emitted event whether it can fire twice or overlap.** Check that it is idempotent, and that a stale token or a second trigger cannot overwrite a newer result.
+- **Walk a feature line by line from the first user interaction to the last.** Do not say a rule holds until you have seen what decides it, including the CSS that sets order.
 
 ## Second review
 

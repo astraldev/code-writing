@@ -13,14 +13,14 @@ review someone else's.
 
 1. **Check before you write.** Read the file in full, the types, two or three call sites, and the installed library's source. Never code on a guessed shape or API.
 2. **Change only what the request needs.** No tidying of untouched code, no extra UI, no new abstractions, and never put back what the user deleted.
-3. **Find the cause before fixing.** Reproduce the bug, name the cause, fix it there. No workaround in a consumer.
+3. **Find the cause before fixing.** Reproduce the bug, name the cause, fix it there. No workaround in a consumer. A variation only one consumer needs stays at that consumer, and shared code stays feature-agnostic.
 4. **Reuse before building.** The platform first (HTML, CSS, the runtime), then installed libraries, then the project's own utilities.
 5. **Delete what your change makes dead.** In the same change. A simplification removes more lines than it adds.
 6. **No new shared module for a few call sites.** Small repeated data stays inline. A helper with one caller lives in that caller.
-7. **No `any`, no `as` casts, no suppression comments.** `as const` is not a cast and is allowed. Fix the type or the code the linter reports.
+7. **No `any`, no `as` casts, no suppression comments.** `as const` is not a cast, and is added only when the checker needs it. Fix the type or the code the linter reports.
 8. **No comment unless the code cannot say it.** One plain line when one is needed. Public APIs get JSDoc with `@default`.
-9. **Keep views declarative.** Conditional logic, computed objects and multi-line handlers go above the template or `return`. A stack file may allow static values inline (React Native does).
-10. **Fix every instance.** When one file has the bug or the pattern, check its siblings and fix them in the same pass.
+9. **Keep views declarative.** Conditional logic, computed objects and multi-line handlers go above the template or `return`. A stack file may allow simple values inline (React Native allows a one-call arrow and a two-way string ternary).
+10. **Fix every instance.** When one file has the bug or the pattern, check its siblings and fix them in the same pass. When you add a helper or move to a new convention, convert every existing use in the same change. An explicit "only this one" from the user narrows the task. Name the skipped siblings in the hand-back.
 11. **Test your own code with real implementations, and only where a test earns its place.** No test added by reflex to every fix.
 12. **Review your diff before showing it.** Run [`checklist.md`](./references/checklist.md) and fix what it finds.
 
@@ -28,7 +28,7 @@ review someone else's.
 
 - Each rule is a bold imperative followed by its reason. The bold sentence is the rule.
 - A rule that starts with a scope ("In Tailwind projects", "In a library", "In desktop ports") applies only there.
-- A project's own `AGENTS.md`, `CLAUDE.md`, `.agents/` folder and lint config outrank this skill. Follow the project and name the conflict in your hand-back.
+- A project's own `AGENTS.md`, `CLAUDE.md`, `.agents/` folder and lint config outrank this skill. A repo with no rules of its own (a docs site, a sibling service) follows the main project's rules. Follow the project and name the conflict in your hand-back.
 - Permission (when to ask, when commands may run, commits, pushing, delegating) is not in this skill. It lives in the companion `dotfiles` repo, in `.agents/rules/`: `working-agreement.md`, `git-and-commits.md`, `delegation.md` and `testing.md`. If those files are not installed, follow the project's own rules, and ask before running commands the project does not already allow.
 - Prose (docs, READMEs, replies, commit messages) follows the companion `writing` skill.
 - Examples in backticks show the shape of a rule. Names like `useLibTimeline` or `definePreset` are illustrations, not APIs to look for.
@@ -77,4 +77,4 @@ Details in [`review.md`](./references/review.md).
 - Write `not checked` for anything you did not run or see.
 - Never say checks pass unless you ran them after your last edit. A typecheck of one file and a mocked test are not proof of behaviour.
 - Say whether a second review ran.
-- Apply the user's corrections to every instance, not only the one they pointed at.
+- Apply the user's corrections to every instance, not only the one they pointed at, unless they limited the scope.

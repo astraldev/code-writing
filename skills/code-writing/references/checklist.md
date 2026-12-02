@@ -41,7 +41,12 @@ Rules: [`principles.md`](./principles.md), [`naming-and-structure.md`](./naming-
 - [ ] Code your change made dead is deleted: unused exports, props, files, folders, doc references.
 - [ ] A simplification or migration removed more lines than it added (`git diff --shortstat "$BASE"`).
 - [ ] New names: singular component names, units in duration and size names, no vague names (`data`, `current`, `key`).
-- [ ] Functions with four or more parameters take an options object.
+- [ ] Each new file, helper and type sits in the module for its domain and consumers, and a group of related files has a folder.
+- [ ] Functions with three or more parameters take an options object.
+- [ ] `ADDED_CODE | grep -E '(function\s*\w*\s*|=\s*(async\s*)?)\(\s*\{[^)]*\}[^)]*\)\s*(=>|\{)'` returns nothing, or each hit is a union-typed props case with explicit defaults (no destructured parameters).
+- [ ] `ADDED_CODE | grep -E '\.(catch|then)\(\w+ => \w+\(\w+\)\)'` returns nothing (no wrapper arrows around a function that takes the same argument).
+- [ ] `ADDED_CODE | grep 'String\.raw'` returns nothing (regexes are literals).
+- [ ] `ADDED_CODE | grep -E 'console\.(log|debug|info|trace|dir)\(|debugger\b'`: each hit existed before your change, or is deleted now that the fix is confirmed.
 - [ ] `ADDED_CODE | sed 's/?\.//g; s/??//g' | grep -E '\?[^;?]*\?|\?[^;]*:[^;]*\?'` returns nothing (no nested or chained ternaries).
 - [ ] Sibling files with the same pattern or bug were checked and updated.
 

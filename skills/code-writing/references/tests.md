@@ -7,7 +7,9 @@ is in `dotfiles` (`.agents/rules/working-agreement.md`). General test rules
 
 ## What earns a test
 
-- **Test your own layer.** Do not test a third-party library's internals. A wrapper is often fully defined by four focused tests.
+- **Test your own layer, and what the user sees and what the backend receives.** Do not test a third-party library's internals, platform behaviour such as `JSON.parse`, trivial get and set primitives, or prop-to-attribute forwarding, and drop a case that only restates the code. A wrapper is often fully defined by four focused tests.
+- **Do not write a test that imports a config and checks it verbatim.** Test the behaviour the config produces.
+- **When asked to add tests for a unit that has none, write the full set for it.** Add the missing test utilities too, and a fix to a tested unit still follows the regression rule below.
 - **New pure utilities get unit tests.** Cover the edge cases that matter, such as inherited prototype keys.
 - **A bug fix gets a regression test only when the bug could come back unnoticed.** A small UI fix is verified with the existing tests and a browser check. Do not add a new test, or a "test asserts it" line, to every fix or task entry.
 - **A regression test must fail on the unfixed code.** Run it against the code before the fix and see it fail. Otherwise it may not test the bug.
@@ -18,7 +20,8 @@ is in `dotfiles` (`.agents/rules/working-agreement.md`). General test rules
 ## Real code, few mocks
 
 - **Mock only the edges.** Network, timers, `Date.now`, and native or browser APIs the environment lacks.
-- **Never mock your own stores, composables, hooks, routing, event buses, i18n or notifications.** A mocked app layer passes while the real one is broken.
+- **Never mock your own stores, composables, hooks, routing, event buses, i18n or notifications, and mount the real component.** A hand-built stand-in passes while the real one is broken.
+- **In server tests, use the framework's own utilities to register endpoints and mocks.** Do not assign `$fetch`, handlers or storage onto `globalThis` by hand, and match how the other server tests in the repo are set up.
 - **Global mocks are only for native modules with no JS fallback.** Give an unavoidable mock a one-line reason.
 - **Prefer a real browser runner over a big DOM polyfill.** Hundreds of lines of fake `ElementInternals` or `Popover` test the fake. When a simulated DOM is enough, use `jsdom`.
 
@@ -40,7 +43,9 @@ is in `dotfiles` (`.agents/rules/working-agreement.md`). General test rules
 ## Style
 
 - **Add a test to the existing file for that module.** Do not create a new file for one function.
-- **Collapse copy-pasted cases.** Forty near-identical lines become a shared setup helper and a few grouped assertions.
+- **Collapse copy-pasted cases, and keep a small unit to a handful of tests.** Forty near-identical lines become a shared setup helper and a few grouped assertions, and fewer cleaner tests beat a matrix.
+- **Make each test title say what its assertions prove.** A reader should know the behaviour from the title alone.
+- **Put fixtures and helpers inside the `describe` block that uses them, unless several blocks share them.** In a single-`describe` file, module-level helpers are fine.
 - **Prefer separate `it` blocks over a wide `it.each` table.** If the repo already uses tables, ask before copying the pattern.
 - **Put interactions in the ACT section.** Arrange, act, assert stay in order.
 - **Do not shadow fixture names.** A local `const first` that hides the fixture `first` makes an assertion check the wrong value.

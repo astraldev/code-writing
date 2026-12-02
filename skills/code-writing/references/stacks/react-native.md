@@ -11,8 +11,8 @@ early returns, `return`. No section banners (`// Handlers`).
 
 ## JSX
 
-- **Move logic above the `return`.** Ternaries, conditional strings, `isDark ? ... : ...` branches, and handlers with more than one statement leave the JSX.
-- **Leave simple things inline.** A static style array (`[styles.card, { color }]`) and a one-call arrow (`() => setOpen(false)`) stay in the JSX, so the reader does not jump around for flat values.
+- **Move complex decisions above the `return`.** Multi-branch conditionals, `isDark ? ... : ...` branches over several values, and handlers with more than one statement leave the JSX.
+- **Leave simple things inline.** A static style array (`[styles.card, { color }]`), a one-call arrow (`() => setOpen(false)`), a field mapper (`option => option.value`) and one two-way string ternary stay in the JSX, so the reader does not jump around for flat values.
 - **Look for an existing `use<Feature>` hook before adding `useState`.** Forms, validation, pagination and selection usually have one.
 - **Let the shared screen layout own safe areas, headers and scrolling.** A screen passes a title and children.
 
@@ -25,6 +25,9 @@ early returns, `return`. No section banners (`// Handlers`).
 - **Use `@expo/vector-icons` when targeting both platforms.** SF Symbols are iOS-only.
 - **Guard effects in navigators that keep screens mounted** (`lazy: false`). Each mounted screen runs the shared effect. Return early when the screen is not the active one.
 - **Keep guards for platforms not shipped yet.**
+- **Enable screen-capture protection only on screens with sensitive typable fields.**
+- **Sign out of a social SDK as soon as the credential exchange succeeds.** The app's own session carries from there.
+- **Clear the client query cache on manual logout and on token-expiry logout.** The next account must not see stale data.
 - **Ask for OS permissions only from a direct user action,** never on mount.
 - **Use haptics only for state toggles and important actions.** Not for navigation cards, chips, close buttons or back taps.
 
@@ -35,6 +38,12 @@ early returns, `return`. No section banners (`// Handlers`).
 - **Check WCAG AA contrast in both themes.** Help text stays at body size.
 - **iOS shadows point down** (`shadowOffset.height` greater than `shadowRadius`). Do not use `elevation` for them, since Android casts it on all sides. In dark mode use a hairline border instead.
 - **Adjust flex and alignment before adding wrapper views or fixed widths.** When you remove a wrapper, restore the centring or spacing it provided. Read the full computed style before swapping a tag.
+- **Centre text with flex and a balancing spacer,** not absolute positioning.
+- **Give pressables tight hit bounds, and take handle and border colours from theme tokens in light and dark.**
+
+## Native config
+
+- **Change native settings through Expo config plugins and keep `android/` and `ios/` untracked.** A clean prebuild regenerates hand edits.
 
 ## Jest with Expo
 
