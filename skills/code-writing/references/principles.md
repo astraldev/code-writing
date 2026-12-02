@@ -29,7 +29,7 @@ about the code.
 - **Ask why each constant, type, validation, helper and config field you add is there.** If nothing reads it, or no failure was observed that needs it, leave it out.
 - **Remove the debug logging, probes and temporary comments you added once the fix is confirmed.** They are part of the diff. Logs that were there before stay.
 - **Leave placeholder data empty unless asked.** Sample rows, pre-filled errors or pre-applied states make product decisions nobody made.
-- **Do not ship stubs, mocked content or docs for a feature that is not ready.** Advertising it promises behaviour that does not exist, and invented data has no producer.
+- **Do not ship stubs, mocked content or docs for a feature that is not ready.** Advertising it promises behaviour that does not exist, and invented data has no producer. Do not hide unfinished UI behind a literal `false` either. Gate it on a feature flag, add the real link, or leave it out.
 - **Never fake async work with timers in shipping code.** A `setTimeout` that pretends to save looks like a working feature. Wire the real call or leave the handler empty. A prototype the user scoped as a prototype is the only exception.
 - **Fix a bug with the smallest change that fixes the cause.** Small means few lines at the right place, not a workaround at the wrong place.
 - **Do not tidy, rename, reformat or restyle code the task does not touch.** Unrequested edits hide the real change in the diff and overwrite choices the user made on purpose. Intentional logs and flags stay.
@@ -39,7 +39,7 @@ about the code.
 - **Keep expensive or optional behaviour opt-in.** Callers who did not ask for a feature should not pay its runtime or bundle cost.
 - **Break unreleased code cleanly.** An unshipped route, branch or internal API has no consumers to protect, so add no redirect, alias or compatibility shim. A published public API changes only with a major version.
 - **Delete scratch and comparison pages once the decision is made.** Keep any reusable component they produced.
-- **Solve the general case, not the one example in front of you.** Code shaped around one demo breaks on the next input. When a second kind is already known, add it as an entry in a keyed list or map, not as another branch next to the first. A library API states what it does in general terms, not what one use case needs.
+- **Solve the general case, not the one example in front of you.** Code shaped around one demo breaks on the next input. When a second kind is already known, add it as an entry in a keyed list or map, not as another branch next to the first. When each new feature would need its own copy of the same function, write it once as a generic typed helper that features configure. A library API states what it does in general terms, not what one use case needs.
 
 ## Reuse before building
 
@@ -56,7 +56,7 @@ about the code.
 
 ## Shared modules
 
-- **A shared module holds only what every caller needs.** A helper used by one caller lives in that caller.
+- **A shared module holds only what every caller needs.** A helper used by one caller lives in that caller, unless you know it will be reused or it is plainly a general-purpose utility. Then build it as a typed utility from the start.
 - **Keep small repeated data inline next to each use.** Three files with the same column list or key string do not need a constants module. Extract only when the repeat is large or must change in lockstep.
 - **The module that produces a value owns the rules for it, and consumers read the result.** Shape data once where it is produced so consumers do not re-pick or remap. Put a filter in the parser that accumulates the data, not in a consumer's computed. A list used by one server file lives in that file. Do not move one feature's preference logic into a global settings file.
 - **Keep one source of truth for a value, a condition or a fix.** A default set in two files, a condition repeated in two blocks or a constant that copies what a store already holds will drift. Name the repeated condition once, and change a bug in one place.
@@ -68,7 +68,7 @@ about the code.
 - **Reproduce the bug and trace the real path before changing code.** Use a minimal example, a scratch file, a minimal page with logs, frame-by-frame numbers for visual flashes, or a checkout of the code before the fix. Follow every hop of the path that runs, not the one you expect. For wrong output, check the real response, then the parsing, then the bindings. Do not batch-fix theories that came only from reading code.
 - **Do not name a cause until you have shown it.** A server and client desync, a race, a framework upgrade or a library bug is a candidate until a trace or repro proves it. Confirm the cause before rolling back, and find why something broke before adding a workaround for it.
 - **When the bug is a regression, find the commit that introduced it before patching around it.** A null check added downstream hides the change that broke it.
-- **Fix the cause, not the symptom.** Turning off SSR streaming, swallowing an error or adding an override in one consumer leaves the defect in place for every other caller. A defect in shared code is fixed there. A variation only one consumer needs (a gate, a longer duration, an extra payload field) stays at that consumer. If the shared code has no option for it, add one with the current value as its default, and the consumer passes its own value.
+- **Fix the cause, not the symptom.** Turning off SSR streaming, swallowing an error or adding an override in one consumer leaves the defect in place for every other caller. A defect in shared code is fixed there. A variation only one consumer needs (a gate, a longer duration, an extra payload field) stays at that consumer. If the shared code has no option for it, add one with the current value as its default, and the consumer passes its own value. A shared composable, plugin or helper holds no option and no branch for one feature, and the feature's own module owns the rules only it needs.
 - **Do not use a timeout or a guessed duration to order async work.** Restructure so the order holds by construction, for example by pushing two history entries instead of waiting.
 - **When a wrapper misbehaves, run the same minimal case through the raw library.** That shows whether the bug is in your layer or upstream.
 - **Do not depend on framework internals or private APIs.** Racing an internal render cycle works until the next minor release.

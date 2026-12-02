@@ -13,6 +13,7 @@ interaction states, images, accessibility and browser support.
   - one real `<input>` behind a segmented control, not display spans
   - `:dir(rtl)` for direction, `@starting-style` for entry transitions
   - CSS `resize`, repeating gradients, CSS transitions
+  - `min`, `max` and `step` on an input for numeric bounds
 - **A native replacement deletes the JavaScript it replaces.** Observers, state machines and post-render DOM queries go in the same change.
 - **List the cases a script handled before replacing it with CSS.** Load failures, empty states and placeholders were covered by the script, so the CSS keeps each one.
 - **Before moving a modal to `<dialog>`, confirm that no other overlay (login, checkout) must render above it.** The top layer cannot be covered.
@@ -172,4 +173,5 @@ interaction states, images, accessibility and browser support.
 - **The project defines its browser floor once.** Read it before using a feature.
 - **Check support against primary sources.** MDN compat data, engine release notes or caniuse, plus a grep of the repo for existing use.
 - **Test a workaround in every engine the project supports,** and name the engine it targets in the code. Examples: Safari's `keyCode === 229` IME guard, forced-colors focus rings.
+- **Do not change a shared default for one user's setup, and do not ship an experimental feature to production.** Give any new CSS feature a fallback for the engines in the floor.
 - **No vendor-only CSS.** Use the standard, or every vendor prefix when there is no standard. If only one engine has a feature, build the UI another way.

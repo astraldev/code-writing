@@ -16,7 +16,7 @@ review someone else's.
 3. **Find the cause before fixing.** Reproduce the bug, name the cause, fix it there. No workaround in a consumer. A variation only one consumer needs stays at that consumer, and shared code stays feature-agnostic.
 4. **Reuse before building.** The platform first (HTML, CSS, the runtime), then installed libraries, then the project's own utilities.
 5. **Delete what your change makes dead.** In the same change. A simplification removes more lines than it adds.
-6. **No new shared module for a few call sites.** Small repeated data stays inline. A helper with one caller lives in that caller.
+6. **No new shared module for a few call sites.** Small repeated data stays inline. A helper with one caller lives in that caller, unless you know it will be reused or it is plainly a general-purpose utility. Then build it as a typed utility from the start.
 7. **No `any`, no `as` casts, no suppression comments.** `as const` is not a cast, and is added only when the checker needs it. Fix the type or the code the linter reports.
 8. **No comment unless the code cannot say it.** One plain line when one is needed. Public APIs get JSDoc with `@default`.
 9. **Keep views declarative.** Conditional logic, computed objects and multi-line handlers go above the template or `return`. A stack file may allow simple values inline (React Native allows a one-call arrow and a two-way string ternary).

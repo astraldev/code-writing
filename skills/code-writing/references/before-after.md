@@ -146,6 +146,13 @@ and why.
 - After: Changed only the container size.
 - Why: Extra edits beside the requested one are changes the user has to find and revert.
 
+### 72. A factory over field-name arrays
+
+- Before: `rangeRules(filterBy, minFields, maxFields)` built the required rules with `Object.fromEntries` over arrays of field names, longer than the plain lines it replaced.
+- User: `"I don't see why these have to be long?"` / `"why not make the required if a helper instead of doing all of these?"`
+- After: A tiny helper called per field, and for a simple case one flat rule such as `required: requiredIf(() => form.value.marketFilterBy !== 1)` with one plain comment line.
+- Why: A generator that is harder to read than the repeated lines is not an abstraction that earns its weight.
+
 ## Naming, types, and errors
 
 ### 12. Asymmetric and inaccurate names
@@ -224,6 +231,20 @@ and why.
 - User: `"no need to throw because we might not be able to handle it."` / `"If you're thowing, let it be the same response BE would give."`
 - After: Did not bind the secret and forwarded the backend response.
 - Why: A thrown error the caller cannot handle replaces the response the backend would give.
+
+### 71. A vague function name the callers must decode
+
+- Before: An onboarding composable exported `resetOnboardingState`, which reset keyboard focus after the intro closed.
+- User: `"the name of that function is not good. rename it for the consumers."`
+- After: A name that says what is reset: `resetFocusStates`, `resetFocus` or `returnFocus`.
+- Why: Reset could mean anything to the callers, so the name has to say which state.
+
+### 73. Nested `Math.max` and `Math.min` instead of a clamp utility
+
+- Before: `Math.max(POINTS_MIN, Math.min(POINTS_MAX, Math.trunc(parseInt(cleaned))))` inline in an input handler.
+- User: `"why not create a clamp utility and use it?"`
+- After: A named `clamp(value, min, max)` utility called from the handler.
+- Why: A helper earns its own name when the name says something the expression cannot, and `clamp` does.
 
 ## Comments
 
@@ -426,6 +447,20 @@ and why.
 - User: `"Not every endpoint should have this. And it's only relevant when we send it to our /cache endpoint"` / `"what is the point of the second entry?"`
 - After: Sent the header only on requests to the cache endpoint and removed the redundant list entry.
 - Why: An unneeded header costs every caller and can break requests the feature never touched.
+
+### 69. Mirroring a shared select's styles in a page
+
+- Before: A news page filled the select's `#list-item` slot with its own option row and badge, and copied the select's default option row styles into a page SCSS block.
+- User: `"No. I was expecting a change on [the select] as discussed on RC."`
+- After: The shared select gains a trailing slot, and the page fills only that slot with no copied option styles.
+- Why: A consumer that copies a shared component's styles shows the component needs an extension point.
+
+### 70. A plugin with hard-coded options
+
+- Before: A server sanitizer plugin passed a fixed `allowedTags` and `allowedAttributes` object and then spread `...customOptions`, so documentation pages lost the `class` and `style` they needed.
+- User: `"This file should not contain any options"`
+- After: The plugin passes only `...customOptions`, and each consumer defines its own allowed attributes.
+- Why: A shared plugin that carries one consumer's options breaks the other consumers.
 
 ## Tests, dependencies, verification, and review
 

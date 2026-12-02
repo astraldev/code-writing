@@ -44,7 +44,7 @@ warnings.
 - **Handle the rejection of an awaited call where the caller can react to it.** An unhandled rejection leaves the UI in a half state.
 - **Put the `catch` on the step that can fail, log it, and continue.** Do not use `finally` followed by `catch` to reach the same result.
 - **Log an error or rethrow it, not both.**
-- **Decide when new state is cleared before you add it.** Clear a transient token after the awaited call succeeds, not before, so a failed attempt can retry.
+- **Decide when new state is cleared before you add it, and give a status a default.** Clear a transient token after the awaited call succeeds, not before, so a failed attempt can retry. An error clears when its input changes, and a failed call falls back to the default status instead of keeping the last good one.
 - **Define error codes as one named const object with a JSDoc line per code.** Editor hover then explains each code.
 - **Cap every unbounded input.** Numeric settings have a maximum. Pagination `limit` has a maximum. A string pass such as HTML stripping caps its input length, so malformed input cannot cause quadratic work.
 - **Validate everything before writing anything.** A batch that fails half-way must leave no partial state.

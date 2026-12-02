@@ -18,7 +18,7 @@ of the file you are editing. Inside the script, keep this order:
 
 - **Put a new declaration next to its peers.** Refs with refs, handlers with handlers.
 - **Keep computeds above handlers and put watchers and lifecycle hooks after the functions.** A pure helper may sit below. Bind a composable result to a named constant instead of calling it inline, keep a ref next to its derived computed, and in Nuxt put `useSeoMeta` last. Check how a sibling file places a block before placing it.
-- **No section banners** (`// 1. Refs`).
+- **No section banners** (`// 1. Refs`). A long file marks its groups with region markers, and a block whose syntax is not self-explanatory (for example a translation block) gets a marker naming what it is.
 - **Delete `shims-vue.d.ts`.** It erases every component's prop types. Vue's language tools type `.vue` imports.
 - **When setting `defineOptions({ name })` for recursive rendering, add a one-line reason** so nobody removes it as redundant.
 
@@ -47,7 +47,7 @@ Follow the project's styling system. Do not mix two.
 
 - **BEM projects:** scoped `<style>` with BEM blocks (`&__element`, `&--modifier`). Reach child or slotted markup by wrapping the child's selector in `:deep()`, as `:deep(.heading h1)`, not `.heading :deep(h1)` and not a bare class on a child component.
 - **Tailwind projects without YAML blocks:** merge caller classes with `cn()` in a computed. Put fixed class lists in a module-scope style map (`as const`, keyed with `keyof typeof`), with paired `dark:` classes. Compare how sibling components hold styles and follow them.
-- **Tailwind projects:** prefer utilities to new CSS, so no new stylesheet ships. Do not add a new SCSS file for a component.
+- **Tailwind projects:** prefer utilities to new CSS, so no new stylesheet ships. Do not add a new SCSS file for a component, and move a scoped `<style>` that uses `@apply` into utilities or the class block.
 - **Tailwind projects using `<tailwind lang="yaml">` blocks:** under six classes stay inline in `class="..."`. Six or more, or a variant set, go in the YAML block. A variant that differs by one class stays inline, and layout classes sit on the markup that uses them. Never store class strings in TypeScript constants. Do not add a separate `dark:` group whose entries already repeat `dark:`.
 - **Keyframes, `@property` and `clip-path` go in scoped styles,** whatever the system. When targeting Shadow DOM, hoist `@property` rules to a shared stylesheet, since `@property` does not work inside a shadow root.
 
@@ -71,6 +71,7 @@ Follow the project's styling system. Do not mix two.
 - **Hold boolean flags in `shallowRef` and strings and objects in `ref`.** A string in `shallowRef` is easy to mutate without triggering updates.
 - **Use `useTemplateRef` for template refs,** not a `ref<HTMLElement>()` matched by name.
 - **Never read or write refs inside a per-frame callback, and debounce writes from hot events.** Tracking on every frame causes jitter, and one update function collapses repeated calls into one write.
+- **Treat a watcher as a last resort.** Derive the value with a computed, call the function where the change happens, or use a VueUse composable. A watch that copies one ref into another is a computed written the long way.
 - **Stop a watcher after it has done its one-time job.** A persistent listener left running for init keeps firing for nothing.
 - **Hold external mutable instances in `shallowRef`,** with a version counter that computeds depend on. Do not switch an existing deep `ref` to `shallowRef` when callers read nested fields.
 - **Pass getters (`() => value`) to composables that call `toValue()`,** instead of wrapping in `computed`.
@@ -102,9 +103,10 @@ Follow the project's styling system. Do not mix two.
 
 ## i18n
 
-- **Group translation keys by role (columns, states, labels) under one parent key when you first write them.** Match the shape of the neighbouring entries, and keep a short set of same-role strings flat, since over-nesting is as wrong as a flat mix.
+- **Put every key of a feature under one common ancestor key, grouped by role (columns, states, labels), when you first write them.** Flat top-level keys collide across modules. Match the shape of the neighbouring entries, and inside the ancestor keep a short set of same-role strings flat, since over-nesting is as wrong as a flat mix.
+- **In projects with per-module locale files, give a feature with many strings a module of its own.** A block of feature keys inside a shared module crowds it and sits apart from the component that renders it.
 - **Keep keys as literal strings and call `t()` where the text is rendered.** Data-building modules return keys only. Write the full key path, never one built from a variable, and fold fragments like "(optional)" into the translated string.
-- **Do not declare an `<i18n>` block in a component rendered in a list.** Use the parent or global scope, so each item does not carry its own catalog.
+- **Prefer the parent scope (`useI18n({ useScope: "parent" })`) to an `<i18n>` block in any child component.** Each child then carries no catalog of its own, and if the parent scope seems not to work, find out why before passing `t` through props.
 
 ## Vue checks
 

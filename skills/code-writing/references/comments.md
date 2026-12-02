@@ -19,7 +19,7 @@ If any one fails, delete the comment. When unsure, delete it.
 
 - **One line, after a blank line.** Use two lines only when the reason does not fit in one. In C and Objective-C, use the block form the codebase requires, without `Returns:` boilerplate.
 - **State the mechanism or the reason, not the steps and not the outcome story.** `// Return early so the native file manager does not open` names what happens. `// Archive Utility shows extracted files in Finder` narrates. Name the function or behaviour outright and use the plain verb (`flatten`, not a metaphor), so the reader needs no background.
-- **Non-obvious domain facts are worth a line, and so is a gap in a library.** Name the missing hook, or the reason a line forces a re-parse. Put the comment at the logic it explains, not far above it. `// subscriptionId present means edit, not a new follow.`
+- **Non-obvious domain facts are worth a line, and so is a gap in a library.** Name the missing hook, or the reason a line forces a re-parse. Put the comment at the logic it explains, not far above it. A comment that names a cause also says what the code does about it, so "the backend rejects an empty string" is half a comment without the fallback. A comment that needs rereading to parse is rewritten as one plain line. `// subscriptionId present means edit, not a new follow.`
 - **Verify what a comment claims before you write it.** For a claim about a dependency, open its source and name the file. A wrong comment is worse than none.
 - **Describe only the line or block directly below.** A comment above a condition says what that condition tests. It does not describe the caller, name another function, or mention one caller's option inside a generic helper.
 - **Use exact counts and lists.** Not "various" or "other". Not positional words like "above".
@@ -29,7 +29,7 @@ If any one fails, delete the comment. When unsure, delete it.
 
 ### Never write
 
-- Section banners: `// ---- Handlers ----`, `// 1. Refs`, `<!-- Loading state -->`.
+- Section banners: `// ---- Handlers ----`, `// 1. Refs`, `<!-- Loading state -->`. Two exceptions: a long file marks its groups with region markers, and a block whose syntax is not self-explanatory (for example a translation block) gets a marker naming what it is.
 - Restatements of a rule or of the code: `// Storage keys as constants`.
 - Design debates and multi-line rationale. Put decisions in an ADR, the project's decisions file or the PR, and add no comment to an approved file for a simple fix.
 

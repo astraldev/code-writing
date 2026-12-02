@@ -14,6 +14,7 @@ Framework mechanics live in [`stacks/vue.md`](./stacks/vue.md),
 - **Make a new component for a different meaning.** Repurposing a selection row as a navigation link breaks its existing callers.
 - **Fix a shared component's bug inside the shared component.** An override in one consumer leaves every other consumer broken. This covers missing prop forwarding and heights that break the spacing grid.
 - **Keep a variation one screen or consumer needs at that call site.** A one-screen visual change composes variants and class props, and a gate, a longer duration or an extra payload field stays in the consumer so shared code stays feature-agnostic. When the shared helper has no option for the variation, add the option with today's value as its default and pass the new value from that caller.
+- **A shared composable, plugin or helper takes its options from the consumer.** It holds no option and no branch for one feature.
 - **Do not change a shared component to suit a new page.** Build the new design separately, keep existing features and the old look behind a prop in a restyle, and update every consumer when the contract changes instead of mapping inside the component.
 - **Core UI primitives do not import each other.** Redefine the small local value (a variant type, a radius map) instead.
 - **Expose the same properties and events in every framework target.** A custom element and its Vue and React wrappers use matching names.

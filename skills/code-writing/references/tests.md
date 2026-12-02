@@ -56,5 +56,6 @@ is in `dotfiles` (`.agents/rules/working-agreement.md`). General test rules
 
 ## Fixing broken tests
 
+- **When a rewrite fails an existing test, the rewrite is wrong.** Tests state what the code owes. Remove a test only when the feature it covers is removed.
 - **Fix the cause, not the test.** Target a semantic selector the app owns instead of adding a global mixin to a library.
 - **Fix test type errors in config or types.** Do not add ambient shims or rewrite `.vue` fixtures as `.ts` to quiet `tsc`.

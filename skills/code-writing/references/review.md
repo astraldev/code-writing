@@ -31,6 +31,8 @@ Keep project-specific workarounds scoped to the file or project that needs them.
 - **Fix confirmed findings in place.** Do not hand back a list of findings to approve. Fix them and re-verify. Bring the user only the decisions that are theirs, one at a time.
 - **When the user asks "why does X do this?" about a rule break, fix it.** The question is the request.
 - **Verify every reviewer or subagent finding before acting on it, and read the related files before flagging your own.** A finding is a claim, so check it against the source, the types, the contract and the rules. Ask reviewers for evidence: command output, the package source they opened, a grep. Judge a thread that depends on codebase understanding only after tracing the components.
+- **A finding that says a change breaks callers or skips a guard names the callers and the guard it checked.** Ask the reviewer for them, and treat a finding without them as unproven.
+- **Answer a disputed finding with the line, the library source or the run that settles it.** When the finding was right, fix it and name the commit.
 - **Label a suggestion as a suggestion.** Only a defect is a bug, and severity follows from that.
 - **Log redesigns and deeper debt instead of rewriting during review.** Write the item with the file, line and the observable outcome where the project keeps its issues (often `todo.md`). Build it only after approval.
 - **Fix every instance, not the one named.** A bug in one dropdown means checking every sibling input. A flagged comment means auditing every comment the change added. When the user names one target and excludes the siblings, that instruction narrows the task and wins, and the hand-back names the siblings you skipped.
