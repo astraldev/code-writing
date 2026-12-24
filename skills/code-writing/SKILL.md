@@ -1,6 +1,6 @@
 ---
 name: code-writing
-description: How to write and review code the way this developer does. Load before writing, refactoring, fixing or reviewing code in any language, and before styling with CSS or HTML, building UI components, writing tests, adding dependencies, or changing build tooling. Has extra rules for Vue, Nuxt, React Native and Expo, and HTTP servers. Covers verifying before writing, small diffs, deleting dead code, naming, strict types, comments, platform-first CSS, library wrappers, which tests to write, how to handle review findings, and a grep checklist to run on the diff before hand-back.
+description: How to write and review code the way this developer does. Load before writing, refactoring, fixing or reviewing code in any language, and before styling with CSS or HTML, building UI components, writing tests, adding dependencies, starting a project, or changing build tooling. Has extra rules for Vue, Nuxt, React Native and Expo, HTTP servers and command-line tools. Covers verifying before writing, small diffs, deleting dead code, naming, strict types, comments, platform-first CSS, library wrappers, which tests to write, how to handle review findings, and a grep checklist to run on the diff before hand-back.
 ---
 
 # Code writing
@@ -17,7 +17,7 @@ review someone else's.
 4. **Reuse before building.** The platform first (HTML, CSS, the runtime), then installed libraries, then the project's own utilities.
 5. **Delete what your change makes dead.** In the same change. A simplification removes more lines than it adds.
 6. **No new shared module for a few call sites.** Small repeated data stays inline. A helper with one caller lives in that caller, unless you know it will be reused or it is plainly a general-purpose utility. Then build it as a typed utility from the start.
-7. **No `any`, no `as` casts, no suppression comments.** `as const` is not a cast, and is added only when the checker needs it. Fix the type or the code the linter reports.
+7. **No `any`, no `as` casts, no suppression comments.** `as const` is not a cast. Prefer declaring the type and annotating (`export const ROUTES: Route[] = [...]`). Where the project already uses `as const`, or a literal type is genuinely needed, use it, carefully: never as decoration on a value whose type nothing reads. Fix the type or the code the linter reports.
 8. **No comment unless the code cannot say it.** One plain line when one is needed. Public APIs get JSDoc with `@default`.
 9. **Keep views declarative.** Conditional logic, computed objects and multi-line handlers go above the template or `return`. A stack file may allow simple values inline (React Native allows a one-call arrow and a two-way string ternary).
 10. **Fix every instance.** When one file has the bug or the pattern, check its siblings and fix them in the same pass. When you add a helper or move to a new convention, convert every existing use in the same change. An explicit "only this one" from the user narrows the task. Name the skipped siblings in the hand-back.
@@ -39,7 +39,7 @@ Read the file for the task before you write or review.
 
 | Task | Read |
 | --- | --- |
-| Any change | [`principles.md`](./references/principles.md): verifying, small diffs, reuse, deletion, root cause, measuring |
+| Any change | [`principles.md`](./references/principles.md): verifying, small diffs, reuse, deletion, root cause, UX, measuring |
 | Naming, file layout, exports, function shape | [`naming-and-structure.md`](./references/naming-and-structure.md) |
 | TypeScript, API types, errors, input bounds | [`types-and-errors.md`](./references/types-and-errors.md) |
 | Writing or removing comments, JSDoc | [`comments.md`](./references/comments.md) |
@@ -54,6 +54,7 @@ Read the file for the task before you write or review.
 | Nuxt | [`stacks/nuxt.md`](./references/stacks/nuxt.md) (and `vue.md`) |
 | React Native or Expo | [`stacks/react-native.md`](./references/stacks/react-native.md) |
 | HTTP routes, middleware, database | [`stacks/server.md`](./references/stacks/server.md) |
+| Command-line tools | [`stacks/cli.md`](./references/stacks/cli.md) |
 
 ## Writing a change
 
@@ -75,6 +76,7 @@ Details in [`review.md`](./references/review.md).
 
 - Say what changed, what was deleted, and what was verified, with the command and its result.
 - Write `not checked` for anything you did not run or see.
+- Show a screenshot of each UI change.
 - Never say checks pass unless you ran them after your last edit. A typecheck of one file and a mocked test are not proof of behaviour.
 - Say whether a second review ran.
 - Apply the user's corrections to every instance, not only the one they pointed at, unless they limited the scope.

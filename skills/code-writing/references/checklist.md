@@ -38,6 +38,7 @@ Rules: [`principles.md`](./principles.md), [`naming-and-structure.md`](./naming-
 - [ ] `git diff "$BASE"` read in full: no tidying of untouched code, nothing the user deleted came back, no debug UI or placeholder data.
 - [ ] `{ git diff --name-only --diff-filter=A "$BASE"; git ls-files -o --exclude-standard; } | grep -E '(^|/)index\.(ts|js|mts)$'` returns nothing (no new barrel files).
 - [ ] New helpers and constants files: each has more than one caller, or a name that says more than the inlined code.
+- [ ] `for f in $(git diff --name-only "$BASE"; git ls-files -o --exclude-standard); do echo "$(grep -cE '^export (default|const|let|function|async function|class)' "$f" 2>/dev/null) $f"; done | awk '$1 > 2'` returns nothing (no file exports more than two values).
 - [ ] Code your change made dead is deleted: unused exports, props, files, folders, doc references.
 - [ ] A simplification or migration removed more lines than it added (`git diff --shortstat "$BASE"`).
 - [ ] New names: singular component names, units in duration and size names, no vague names (`data`, `current`, `key`).
@@ -77,6 +78,7 @@ Rules: [`css-and-html.md`](./css-and-html.md), [`components.md`](./components.md
 - [ ] New JavaScript that reproduces a native element or CSS feature is replaced by the native one.
 - [ ] `ADDED_CODE | grep -E '#[0-9a-fA-F]{3,8}\b'` returns nothing outside token definitions.
 - [ ] `ADDED_CODE | grep '!important'` returns nothing.
+- [ ] `ADDED_CODE | grep -E '\b[a-z-]+-\[[0-9.]+(px|rem)\]'`: each hit is a value the scale has no class for.
 - [ ] `ADDED_CODE | grep -E 'line-height:\s*[0-9.]+(px|rem|em)'` returns nothing.
 - [ ] `ADDED_CODE | grep -E 'calc\(.*[-+] 0\s*\)|calc\(\s*0\s*[-+]'` returns nothing (no unitless 0 in a length `calc()`).
 - [ ] `ADDED_CODE | grep -E 'scrollWidth|getComputedStyle|getBoundingClientRect'`: each hit reads before any write and is not inside a per-frame loop.
@@ -93,6 +95,8 @@ Rules: [`tests.md`](./tests.md), [`dependencies-and-tooling.md`](./dependencies-
 - [ ] New tests test this code, not a library's internals, and were not added by reflex to a small fix.
 - [ ] `ADDED | grep -E 'vi\.mock|jest\.mock'`: each hit mocks an edge (network, time, native module), not the app's own code.
 - [ ] A new regression test was seen failing on the code before the fix.
+- [ ] `ADDED '*.test.ts' '*.spec.ts' | grep -E 'getByText|hasText'` returns nothing in browser tests.
+- [ ] `git grep -nE 'execSync|spawnSync|child_process' -- '*.config.*'` returns nothing.
 - [ ] `git diff "$BASE" -- '**/package.json'`: no new dependency for a few lines of code, no hand-installed transitive peer, versions come from the catalog.
 - [ ] Only the affected tests were run, and no background process was left running.
 

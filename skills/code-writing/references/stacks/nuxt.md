@@ -41,7 +41,6 @@ Rules for Nuxt SSR, modules, config, layers and Nitro. The general and
 ## Nitro and navigation
 
 - **Cache external API calls in Nitro routes.** Uncached SSR fetches burn third-party rate limits on every reload.
-- **Throw on a failed upstream call.** Returning `{}` gets the empty payload cached.
 - **Keep `NuxtLink` prefetching** when trimming preload hints for a better first load.
 - **In Nitro, give every endpoint a handler even when it only passes data through.** Without one the serialised response type loses fields typed `any`.
 - **Reject with `createError`, not a plain object.** A plain object has no `status`.

@@ -111,13 +111,6 @@ and why.
 - After: Kept incremental parsing and limited the cleanup to removing duplication.
 - Why: A cleanup request is not a request to change behaviour.
 
-### 45. Unapproved spacing keys
-
-- Before: Added two new spacing keys to a theme file nobody asked to change.
-- User: `"I did not approve any of this did I"` / `"remove anything I did not approve"` / `"who said to add this? Where is this space from? remove it"`
-- After: Removed the keys and used the existing scale.
-- Why: An addition the user did not approve is a decision made for them.
-
 ### 46. Alias handled in the wrong layer
 
 - Before: Translated a query alias inside the client request builder.
@@ -138,13 +131,6 @@ and why.
 - User: `"bump, and use their reduceMotion option"` / `"That's strange, that's not all. There was a dedicated function or composable we added for this, withReducedMotion or so. Drop it if it's possible"`
 - After: Bumped the library, passed its `reduceMotion` option, and deleted the helper.
 - Why: A library option that covers the case makes the wrapper dead code.
-
-### 49. Resize the box, keep the icon
-
-- Before: Asked for a smaller icon box, also swapped the support chat icon.
-- User: `"I did not ask you to replace the icon. I said the box is smaller."`
-- After: Changed only the container size.
-- Why: Extra edits beside the requested one are changes the user has to find and revert.
 
 ### 72. A factory over field-name arrays
 
@@ -196,27 +182,6 @@ and why.
 - User: `"If the folder is missing, it should fail"`
 - After: Threw explicit errors on missing required bundled folders and conflicting CLI flags.
 - Why: Silent fallbacks ship broken installs instead of failing at the boundary.
-
-### 50. Callback wrapped in an arrow
-
-- Before: Wrote `.catch(err => showNotification(err))`.
-- User: `"it could just be passed directly. i.e .catch(tryShowNotification) or so"`
-- After: Wrote `.catch(tryShowNotification)`.
-- Why: An arrow that only forwards its argument adds a layer with no behaviour.
-
-### 51. Mapping a schema instead of renaming it
-
-- Before: Added a key map from the wire name `webhook` to the schema name `webhooks`, and `endpointId` to `webhookId`.
-- User: `"It doesn't need a map. Update the damn schema"`
-- After: Renamed the schema fields to match the wire keys and removed the map.
-- Why: A map between two names for one thing keeps both alive and hides the mismatch.
-
-### 52. Size string instead of an object
-
-- Before: Parsed `sizes="fullscreen,sm:dynamic,md:fit"` inside the component.
-- User: `"can we type this prop?"` / `"Also, use object instead that's better"`
-- After: Took `{ base: "fullscreen", sm: "dynamic", md: "fit" }` typed as a union of known keys.
-- Why: An object is checked by the compiler, and a string needs a parser that fails at runtime.
 
 ### 53. Names that describe the first consumer
 
@@ -313,13 +278,6 @@ and why.
 - After: Positioned counters out of flow or with `tabular-nums`, added responsive wrapping, and checked light mode and phone viewports directly.
 - Why: Proportional digit changes and rigid desktop widths break adjacent alignment on live screens.
 
-### 55. Inline SVG inside a component
-
-- Before: Drew the indeterminate dash of a checkbox as inline SVG inside the component.
-- User: `"Why is there an svg inline in a component? What other file does that?"`
-- After: Added a dash icon to the icon set and rendered it through the icon provider.
-- Why: Inline drawings split icons across files the icon set already owns.
-
 ### 56. Ellipsis spans instead of the existing class
 
 - Before: Wrote a label followed by `<span>.</span><span>.</span><span>.</span>` for a "Logging in..." state.
@@ -341,40 +299,12 @@ and why.
 - After: Corrected the SVG file.
 - Why: A stylesheet patch for a broken asset leaves the asset broken for every other use.
 
-### 59. Tab switcher indicator padding
-
-- Before: Put `p-1` on the tab wrapper, which added 4 plus 4 pixels of height.
-- User: `"the tab switcher I think you added 4 + 4, reduce it to 2 + 2"`
-- After: Used `p-0.5`.
-- Why: Padding on a wrapper adds to the height of every row inside it.
-
 ### 60. Padding that did not match the request
 
 - Before: Used 160px top and 40px bottom for a request of 200px.
 - User: `"where is the 160px? Everything should be balanced. 100px up down, 200px up down"`
 - After: Used equal 200px above and below.
 - Why: A stated number is a spec, and a different number is a different layout.
-
-### 61. Brand colour hard-coded in a long class string
-
-- Before: Wrote arbitrary `[#17b75e]` values inside a 200-character class string.
-- User: `"it is not a public color. name it in the components scss part"`
-- After: Named the colour in the component's stylesheet and split up the class string.
-- Why: A private colour needs a name in one place, not a literal in many.
-
-### 62. Transition wrapper between `ul` and `li`
-
-- Before: Placed a transition-group wrapper element directly inside a `<ul>`.
-- User: `"<ul> and <ol> must only directly contain <li>, <script> or <template> elements"`
-- After: Rendered a list whose direct children are only `<li>`.
-- Why: Invalid list children break the document structure that assistive tools read.
-
-### 63. A 142 KB image became 4.5 MB
-
-- Before: A channel image grew from 142 KB to 4.5 MB in the compiled output.
-- User: `"raw images can be as large as it needs to be, as long as it's used compiled. it should however, always be optimized. 3-5mb is a sign that the wrong approach has been used"`
-- After: Kept the raw source and optimised the compiled output to the rendered size.
-- Why: A raw file may be large, but a multi-megabyte result means the pipeline is wrong.
 
 ## Components, wrappers, and stacks
 
@@ -433,20 +363,6 @@ and why.
 - User: `"implementation of this could have been 3 lines"` / `"why is openSubscriptionById so large?"` / `"that's still bad."`
 - After: Merged the deep-linked item into the one followed list and left only the fetch as extra work.
 - Why: A second list with its own dedupe duplicates what the first list already guarantees.
-
-### 66. Translation keys flat instead of grouped
-
-- Before: Added `login_link` at the top level beside `login_to_setup_alerts`.
-- User: `"I said not to, that it should be merged as the other ones are."` / `"it should be under one as the other areas do it."`
-- After: Grouped the keys as `login_to_setup_alerts.{link,text,not_free}`.
-- Why: A key that breaks the grouping of its siblings is hard to find and easy to duplicate.
-
-### 67. Header sent to every request
-
-- Before: Added a cache-subjects header to all internal requests through a base URL list with two entries, and a backend endpoint then blocked it on CORS.
-- User: `"Not every endpoint should have this. And it's only relevant when we send it to our /cache endpoint"` / `"what is the point of the second entry?"`
-- After: Sent the header only on requests to the cache endpoint and removed the redundant list entry.
-- Why: An unneeded header costs every caller and can break requests the feature never touched.
 
 ### 69. Mirroring a shared select's styles in a page
 

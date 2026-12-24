@@ -63,7 +63,8 @@ Do this before the user first sees the code, not after they ask.
 
 ## Second review
 
-- **Get a fresh-context review on substantial work.** Large features, ports, subtle bugs, concurrency, native code, big upstream merges, or anything that feels overbuilt. A reader without your context catches what you stopped seeing.
+- **Get a fresh-context review on substantial work.** Large features, ports, subtle bugs, concurrency, service workers, caching, native code, big upstream merges, or anything that feels overbuilt. A reader without your context catches what you stopped seeing.
+- **Use two models when agents read in bulk,** because one reader skews the result.
 - **Name in the hand-back whether a second review ran.**
 - **Brief the reviewer** with the intent, the hard constraints and a request for evidence per item (see `dotfiles` `.agents/rules/delegation.md`).
 

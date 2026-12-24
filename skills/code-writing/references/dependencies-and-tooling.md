@@ -7,7 +7,8 @@ These are the defaults for a project that has not decided.
 ## Package managers and versions
 
 - **Use the project's package manager.** Default to `pnpm` or `bun`, never `npm`. Use framework CLIs where they exist (`nuxi module add`). Never switch package manager to get past an install error.
-- **Share versions through one catalog** (pnpm or bun `catalog:` refs in the root `package.json`), not per-package pins. Deduplicate after a catalog bump.
+- **Use one runtime per project.** Bun for everything (runtime, package manager, scripts, tests, `bun:sqlite`), or Node with pnpm. Never Bun tooling over a Node runtime, and never carry one project's choice into another: each project's own rules win.
+- **Share versions through one catalog** (pnpm or bun `catalog:` refs in the root `package.json`), not per-package pins. Deduplicate after a dependency change.
 - **Remove dependencies and `optimizeDeps` entries nothing uses.** A package an unmigrated caller still imports is in use, so remove it in the change that migrates the last caller.
 - **Declare every package the code imports directly in `package.json`.** A transitive dependency is not yours, and an update can remove it.
 - **Pin the runtime and CI image version** to the LTS number, not `latest`.
@@ -17,10 +18,12 @@ These are the defaults for a project that has not decided.
 - **Support broad host ranges** (for example Vite 5+, Tailwind v3 and v4) unless a feature needs a higher floor.
 - **Check that the package resolves under strict `pnpm`** `node_modules` after packing: `optimizeDeps.include`, subpath imports and `catalog:` refs.
 - **Do not bump past what the target runtime supports.** The SDK matches the runtime (for example Expo Go). Hold major toolchain bumps until downstream tools support them.
+- **Run a dependency bot quarterly or not at all.** Weekly pull requests are noise on a maintained project.
 
 ## Adding a dependency
 
 - **Do not add a dependency for a few lines of code.** Two date helpers stay local. In a published library, a deep-merge import is replaced by `??` on flat keys.
+- **In an app, put an outside package behind your own interface, imported in one adapter file,** so it can be replaced. Write the contract test first, name files for what they do and not for the package, and keep package names and types out of server code.
 - **In app code that already has a merge utility installed, use it** and drop the wrapper function, because the bundle cost is already paid.
 - **Do use a maintained library for a solved, complex problem.** Markdown, date maths with time zones, graph handling, schema validation of a JSON body, glob matching. A 200-line regex parser is worse. Check the registry before a custom build grows past one screen. If the library or a runtime built-in is already installed, use it, not a hand-written matcher.
 - **Avoid heavy or poorly tree-shaken libraries** (`rxjs`, `ramda`, recursive deep-equal helpers) when a caller-supplied id or a small hash works.
@@ -31,7 +34,7 @@ These are the defaults for a project that has not decided.
 ## Bundle size
 
 - **Keep the initial client chunk lean.** Do not ship formatters like `prettier` or unused parsers to the client. Load third-party widgets and tags on idle with a 5 to 10 second timeout, and load heavy packages only where the feature opens. Watch the bundler's chunk-size warning.
-- **Render heavy content on the server** (Astro or Nuxt server islands, React server components), so its code never ships to the client.
+- **Do work at build time, not per request.** Prerender every page, image and data file that is the same for everyone, and render heavy content on the server (server islands, server components) so its code never ships.
 - **Keep large static datasets out of source modules.** Use a database file or external storage.
 - **Build packages for tree-shaking.** Set `sideEffects`, target modern ES, use type-only imports, split CSS, and load icons one at a time instead of whole icon sets.
 
@@ -44,10 +47,12 @@ These are the defaults for a project that has not decided.
 - **Use a standard bundler** (`tsdown`, Vite) instead of a custom build, watch and `d.ts` script.
 - **Compute derived build data from source** instead of hardcoding it. Do not generate on-disk files that duplicate an artifact the build already compiles.
 - **Write repo scripts in TypeScript or JavaScript** that the project's runtime runs directly. Not Python, not clever shell. Prefer one small CLI (for example with `citty`) over many loose scripts.
+- **Run no shell or git command inside a config file.** The build fails wherever the tool is missing, so read an environment variable that CI sets.
 - **Use a standard tool when one exists** (`ffmpeg`) instead of custom native code.
 
 ## Linting
 
+- **Lint a new TypeScript project with `@eslint/js`, `typescript-eslint` and `@stylistic/eslint-plugin`'s `customize()` defaults,** with `@stylistic/max-len` set to the line limit in `naming-and-structure.md`: single quotes, no semicolons, `else` on its own line. A Nuxt project uses `@nuxt/eslint-config` with `stylistic: true` instead, which wraps the same rules. Never pull a framework's config into a project that does not use the framework.
 - **Use built-in ESLint, Stylelint and `tsconfig` rules before writing a custom check.** Drop a custom rule when its friction for developers outweighs what it protects.
 - **Exclude generated and agent-tooling folders from lint and typecheck.** Notes and build output are not source.
 - **Keep a library's lint rules with that library,** not in a house style config.
@@ -62,8 +67,14 @@ These are the defaults for a project that has not decided.
 - **Run independent checks in parallel.**
 - **Make every build and check step work in CI with no manual command or force flag,** and do not add an env flag that nothing sets.
 - **Do not run a script that needs dev dependencies in a pre-install hook.** `node_modules` does not exist yet, so use a post-install hook.
-- **In CI, lint only the changed files and avoid duplicate runs of the same job.**
+- **Keep CI short and split its files by purpose.** Check only what changed, never run a job twice, cancel the older run on a new push, and split a slow check across machines that share one build.
+- **Enforce commit message rules in a git hook,** not in a CI step, so they fail before the push.
+- **Block a deploy that misses its budget.** CI measures server CPU time and page speed against a fixed minimum per page, not a drop from the last run.
+- **Offer a hotfix path that skips the slow checks,** and use it only when the user asks.
 - **CI calls the root scripts.** It does not re-implement them.
 - **Share install and build caches across CI jobs.** Do not reinstall and rebuild from scratch in each parallel job.
 - **Turn off third-party telemetry when project policy says so.**
 - **Release through the project's release script** (`changelogen`, `pnpm release`). Do not hand-edit `CHANGELOG.md` or the version field. Whether to run a release at all follows `dotfiles`.
+- **Give every deploy its own version, and show it in the app.** Raise the patch unless the user names a number, in the last commit before the push. Docs, test and CI changes need none.
+- **Deploy when the version differs from the live one,** not from the last push, because a cancelled run would lose its release.
+- **Keep a technical changelog generated from commits** (`changelogen`), with a compare link per release, so anyone can see what happened between two versions.

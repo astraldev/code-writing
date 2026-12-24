@@ -21,7 +21,7 @@ interaction states, images, accessibility and browser support.
 - **Use a headless library for complex widgets** (selects, tabs, menus) when the project has one, instead of building the keyboard model by hand.
 - **Size a dropdown to its anchor field by default.** A fixed width drifts from the trigger or overflows the panel.
 - **Give every popup of one kind the same offset from its anchor.** Choose the placement from where the anchor sits in the viewport.
-- **In desktop or native ports, follow the OS.** Native APIs for paths, the platform's shortcut keys (`Cmd+,` on macOS, not `Ctrl+,`), native font sizes, and bundles opened as apps, not folders.
+- **Follow the OS.** Desktop and native ports use native APIs for paths, the platform's shortcut keys (`Cmd+,` on macOS, not `Ctrl+,`), native font sizes, and bundles opened as apps, not folders. Web key hints name the visitor's keys too.
 
 ## Cascade and stylesheets
 
@@ -59,7 +59,7 @@ interaction states, images, accessibility and browser support.
 
 - **Use a relative `line-height`.** Unitless, or a ratio utility such as `leading-snug`, because a fixed length (`!leading-7`, `22px`) does not scale with the font.
 - **Use one type scale.** Help and secondary text sit at body size, the smallest step is for badges and metadata, and the project's text variants (body for paragraphs, compact for dense rows) replace ad-hoc sizes.
-- **In Tailwind, add a missing font size or spacing as a rem step with its line height.** A `px` literal or an arbitrary value breaks user scaling, and `text-base` is the model for a 16px step.
+- **In Tailwind, use a scale class over an arbitrary value, in the installed version's syntax** (`w-140`, not `w-[560px]`). Add a missing font size or spacing as a rem step with its line height. A `px` literal or an arbitrary value breaks user scaling, and `text-base` is the model for a 16px step.
 - **Declare the font family once at the root.** Components inherit it, and a repeated `font-family` or `@font-face` copy bloats every chunk's CSS.
 - **In Tailwind, style rendered markdown with the typography plugin (`prose`),** not hand-written element rules.
 - **Only the primary button is semibold.** Other buttons use regular weight.
@@ -88,7 +88,7 @@ interaction states, images, accessibility and browser support.
 
 ## Responsive and stable layout
 
-- **Check every width in a real browser after a layout change, not only the phone width.** Modals, headers, grids and tables adapt, long text truncates consistently, and the page stays balanced at each width.
+- **Check every width in a real browser after a layout change, not only the phone width.** Modals, headers, grids and tables adapt, long text truncates consistently, and the page stays balanced at each width. Use the worst content: the longest text, every script the app ships and the smallest screen.
 - **In a component that lives in a resizable container, use container queries.** Viewport media queries and sidebar-state checks do not follow the space the component has, and container queries need no JavaScript.
 - **Decide responsive behaviour in CSS.** Use `order`, container queries and data-attribute modes, not template branching or a script that picks the mode by width.
 - **Pair a height-only media query with a width condition.** Alone it fires on unrelated screens, such as a short desktop window.
@@ -97,7 +97,7 @@ interaction states, images, accessibility and browser support.
 - **Never show two alternative versions of the same control at once.** A normal control and its compact replacement switch at a breakpoint.
 - **Fix overflow and long-translation layout with CSS first.** Use max width, truncation or a line clamp before a per-language selector, reach for that only where CSS cannot help, and prefer one global fix over several language fixes.
 - **Use `100svh` when `100dvh` would trigger expensive relayout** as the address bar moves.
-- **No flash on load, including after hydration.** Default theme styles are correct before hydration, a server-rendered placeholder does not wait for mount to hide, and a column count is not picked from a width measured after mount. Round fractional pixels.
+- **No flash on load, including after hydration.** Default theme styles are correct before hydration, a server-rendered placeholder does not wait for mount to hide, and a column count is not picked from a width measured after mount. Round fractional pixels. Data only the client has starts from a default (a skeleton, a number rolling from zero), or a loading screen covers the first page.
 - **No flash on close.** Keep a dialog's content mounted until its close transition finishes.
 - **Show a low-priority image by default and hide it only on error.** An image with `display: none` and low fetch priority never loads.
 - **Reserve an image's space with its aspect ratio, and make the placeholder match.** Check the ratio at every breakpoint.
@@ -136,7 +136,7 @@ interaction states, images, accessibility and browser support.
 
 ## SVG and icons
 
-- **Keep raw SVG markup out of components and script arrays.** Use an existing icon, the sprite or a `.svg` file, and add a new icon to the icon set and render it through the project's icon component.
+- **Keep raw SVG markup out of components and script arrays.** Use an existing icon, the sprite or a `.svg` file, and add a new icon to the icon set and render it through the project's icon component. Draw no illustration by hand beyond backgrounds and small accents.
 - **Take brand marks from the official source as optimized SVGs, with no background and every part set to `currentColor`.** Load them as files or sprites, merge duplicate paths, drive colour through classes, and remove unneeded clip paths so they follow the theme.
 - **Build decorative shapes (glows, blobs) with plain CSS,** and use an SVG filter for any shift or tilt. Do not ship them as SVG files.
 - **Use one icon style per screen.** Do not mix circle-badged icons with plain outline icons.
@@ -150,7 +150,7 @@ interaction states, images, accessibility and browser support.
 
 ## Accessibility
 
-- **Use real interactive elements.** `<button type="button">`, not a clickable `<div>` or `<a role="button">`. Clickable text is a link whose accessible name holds the full visible text, with `cursor: pointer`. A caption is a `<label>` so it focuses its input, and a collapsible header uses the project's accordion.
+- **Use real interactive elements.** `<button type="button">` with a pointer cursor, not a clickable `<div>` or `<a role="button">`. Clickable text is a link whose accessible name holds the full visible text, with `cursor: pointer`. A caption is a `<label>` so it focuses its input, and a collapsible header uses the project's accordion.
 - **Let a native `disabled` button do its job.** It has its own style and does nothing, so add no extra guard or class for it.
 - **Label every icon-only control.**
 - **Drive ARIA state from real state.** `aria-busy`, `aria-invalid` and `aria-disabled` are bound to the value they describe.

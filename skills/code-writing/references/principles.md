@@ -16,7 +16,7 @@ about the code.
 - **Confirm every data shape and helper signature against its source and two or three real call sites.** When the shape comes from another service, read that service's code. When a claim is about a function, an asset or a framework internal, read it first. A guessed property name compiles in loose code and fails at runtime.
 - **Read the installed version of a library before building on it.** Open its source or types in `node_modules` (or the language's equivalent). Published docs lag behind the installed version and leave options out.
 - **Confirm every option you forward to a library exists in its API.** An unknown option is usually ignored without an error, so the feature silently does nothing.
-- **Use only current, non-deprecated APIs, and confirm the exact export path.** A deprecated option or a wrong subpath import often degrades silently instead of failing.
+- **Use only current, non-deprecated APIs, and confirm the exact export path.** A deprecated option or a wrong subpath import often degrades silently instead of failing. Look up the current version of each tool and CI action too, because memory holds old ones.
 - **Build UI only on fields and services that exist.** Inventing a schema field or a capability flag to fill a design breaks the build or misleads the caller.
 - **Flag inputs that should match and do not, instead of writing a wrapper for the gap.** Light and dark assets with different aspect ratios are a data defect to report.
 - **Before changing a data model, a shared component, helper, asset, cookie or request client, list every consumer.** Admin screens, validators, seeds, other pages that import the same icon, and cookies read by code outside the folder break when only the main screen is updated. Trace what each consumer passes and the state it starts in. A rename or replacement updates every reference, and two similarly named assets are not assumed identical.
@@ -44,6 +44,7 @@ about the code.
 ## Reuse before building
 
 - **Look for an existing solution in this order: the platform (HTML, CSS, the runtime, the OS), the installed libraries and framework utilities, the project's own utilities and composables.** Search the whole repo, including `public/`, before writing a helper. Write custom code only when all three fall short. When you add or find the helper, switch the other call sites to it. A parallel implementation drifts from the original and misses its edge cases.
+- **Prefer a published package to hand-written code when one under MIT or another permissive licence solves the problem.** Search the registry before writing a helper for a general problem such as fuzzy matching, text width or argument parsing. Among candidates, prefer the unjs ecosystem (`citty`, `pathe`, `ufo`, `defu`, `consola`) when it has one. A package that covers most of the job is enough, so configure it and write only the bindings.
 - **Before building, read how the closest existing feature solves the same problem and follow it.** Copy its structure, naming, file placement, response shape and loading and error styling. Give sibling kinds of one concept the same interface.
 - **Prefer a simple, deterministic check through a public API over a private notification or a flaky index.** For example, compare a cached value on startup and on window focus instead of relying on an undocumented OS event.
 - **Choose the simplest structure that meets the requirement.** No speculative locks, caches, counters, string-keyed registries or automatic heuristics where explicit configuration works. One `isLoading` boolean that blocks a second call beats a counter for overlapping calls. If a change needs a long explanation, cut it down until it does not.
@@ -59,7 +60,8 @@ about the code.
 - **A shared module holds only what every caller needs.** A helper used by one caller lives in that caller, unless you know it will be reused or it is plainly a general-purpose utility. Then build it as a typed utility from the start.
 - **Keep small repeated data inline next to each use.** Three files with the same column list or key string do not need a constants module. Extract only when the repeat is large or must change in lockstep.
 - **The module that produces a value owns the rules for it, and consumers read the result.** Shape data once where it is produced so consumers do not re-pick or remap. Put a filter in the parser that accumulates the data, not in a consumer's computed. A list used by one server file lives in that file. Do not move one feature's preference logic into a global settings file.
-- **Keep one source of truth for a value, a condition or a fix.** A default set in two files, a condition repeated in two blocks or a constant that copies what a store already holds will drift. Name the repeated condition once, and change a bug in one place.
+- **Derive a classification from data, never from a hand-kept word list.** A pattern like `/(Pro|Plus|Lite)$/` over product names goes stale with the next new name. Read the field the data already has, such as a type, a category or a measured value.
+- **Keep one source of truth for a value, a condition or a fix.** A default set in two files, a condition repeated in two blocks or a constant that copies what a store already holds will drift. Name the repeated condition once, and change a bug in one place. When one change means editing every caller, fix who owns the value first.
 - **Fetch, decide and trigger once.** Do not refetch what an earlier response already holds, recheck on the page a decision the server made, or register the same trigger through three paths. Reuse state a component already exposes before adding global state.
 
 ## Find the cause
@@ -73,6 +75,11 @@ about the code.
 - **When a wrapper misbehaves, run the same minimal case through the raw library.** That shows whether the bug is in your layer or upstream.
 - **Do not depend on framework internals or private APIs.** Racing an internal render cycle works until the next minor release.
 - **Before saying a browser lacks a feature, check MDN compat data or the engine release notes, and grep the repo for existing use.** One tool's compat summary is not enough.
+
+## UX
+
+- **Give room for mistakes, and tell the user subtly when they made one.** Accept a typo, any letter case or part of a name, go on with the best match, and say what was assumed in passing (`Did you mean "checkout"?`) instead of stopping with an error.
+- **Never reload or update the app under the user.** Offer a new version in a toast that waits for work in progress, and let them choose.
 
 ## Measure
 
@@ -95,3 +102,4 @@ about the code.
 
 - **Update type declarations, stories and docs in the same change as the API.** A stale prop table misleads every caller who reads it. Prose rules live in `writing`.
 - **Keep private details out of public repositories.** No personal emails, local filesystem paths or session notes in committed files.
+- **Keep agent instruction files and skills short.** Record only the rules and traps the code does not show, because file lists go stale and every run pays for them. Install shared skills from their repo instead of copying them.

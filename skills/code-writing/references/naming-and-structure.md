@@ -31,13 +31,16 @@ control flow.
 ## Layout and modules
 
 - **Keep folders shallow, not unsorted.** A few clear folders named for their role (`composables/`, `runtime/`, `internal/`) beat nested trees like `utils/element/preferences/`. A loose file at the top of a large folder moves into the folder for its role.
+- **Name utility and store files in kebab-case,** unless the project already names them another way.
 - **Put each file with the domain and the consumers it serves, in the folder that matches what it does.** Not in `shared` if only one side uses it, not under a feature folder when it is generic, not under auth when it has nothing to do with auth, not in the UI primitives folder when it is a composable, not in a variables file when it is a rule, and not in components when it is an image. A tiny helper goes in the small misc module, not its own file.
 - **Ship one package with subpath exports before splitting into a workspace.** A single tool with `vite` and `nuxt` entry points is one package, not three.
+- **A file exports at most two values.** Types and barrel files are exempt. A third export means the file holds two concerns, or that related functions want to be one class.
+- **Group a source tree by role.** `commands/` (one file per CLI command), `providers/` (one class per external source behind a shared interface, so a second source is one more file), `store/`, `utils/`, and shared types in `types.ts`.
 - **Never add `index` barrel files.** Barrels hide where a symbol lives and hurt tree-shaking. Export from the module that defines the symbol.
 - **Export only the public entry points.** Internal factories stay in `internal/` and out of public exports.
 - **Put shared types in a types or config module, not inside a feature file.**
-- **Import through the project's path aliases instead of long `../../` chains.** Relative chains break when files move.
-- **Keep dependencies one-way.** Low-level utilities never import the core. A domain-agnostic core never imports UI or CSS helpers.
+- **Import through the project's path aliases instead of long `../../` chains.** Relative chains break when files move. The moment an import reaches three levels up (`../../../`), set aliases up. Each defined area gets a `#` name in `package.json` `imports` (`"#store/*": "./src/store/*.ts"`), which Bun, TypeScript and Vite resolve without a plugin. `~/` maps to `src/` for the rest, through `tsconfig.json` `paths` and the test runner's alias. Every import that leaves its folder uses an alias, and `./` stays for siblings.
+- **Keep dependencies one-way.** Low-level utilities never import the core. A domain-agnostic core never imports UI or CSS helpers. A storage or client class knows nothing about the app, and the stores own its schema and queries.
 - **Put platform-specific code in its own folder** (`src/macos/`), shared build config in one place, and static stubs in real files instead of template strings inside build scripts.
 
 ### Owning and splitting
@@ -52,7 +55,7 @@ control flow.
 
 ## Functions
 
-- **Inline a helper or constant that has one caller, unless you know it will be reused or it is plainly a general-purpose utility.** Then build it as a typed utility from the start. Otherwise keep it separate only when its name says something the expression cannot. A constant used by one file stays in that file, and a helper variable used by one function lives inside that function. A helper only one composable uses lives inside that composable. Do not give constants their own file unless several files share them. A helper group that is long or has its own concern gets its own file.
+- **Inline a helper or constant that has one caller, unless you know it will be reused or it is plainly a general-purpose utility.** Then build it as a typed utility from the start. Otherwise keep it separate only when its name says something the expression cannot. A constant used by one file stays in that file (a tunable goes to config), and a helper variable used by one function lives inside that function. A helper only one composable uses lives inside that composable. Do not give constants their own file unless several files share them. A helper group that is long or has its own concern gets its own file.
 - **Merge near-identical handlers into one with a parameter.** `step(-1)` and `step(1)`, not `previous()` and `next()` with copied bodies. After a feature works, collapse repeated blocks the same way and show the diff.
 - **Wrap a guard that repeats at many call sites in one helper,** and make the helper carry its own dependencies so call sites stay short. When one function already owns a decision, change it there instead of branching on the type at each call site.
 - **Keep each utility single-purpose.** Add `omitProperties` as its own helper instead of an `omit` flag on an extraction helper.
@@ -61,13 +64,18 @@ control flow.
 - **Merge layered options in one pass.** Return `{ enter, leave, move }` from one loop instead of three parallel `pick*` loops. In a published library, use `??` on flat keys instead of importing a deep-merge dependency. In app code, use the merge utility the app already has and drop the wrapper function.
 - **Read an object one way, and not in the parameter list.** Take a typed object and read its fields. Do not destructure in function parameters, and do not destructure only to save characters. Vue props have one exception, described in [`stacks/vue.md`](./stacks/vue.md).
 - **Order a file top to bottom.** Imports, shared types, constants, functions, then exports. Helpers sit before their callers.
+- **Separate groups of related lines with a blank line,** so a long run of declarations reads in parts.
 - **Split long imports, object literals and call chains across lines.**
+- **Keep lines to 95 characters.** Break at a logical point and name intermediate values, rather than letting a formatter chop the line. Enforce it with `@stylistic/max-len`.
+- **Put tunables in config, not in module constants.** URLs, timeouts, limits, intervals and ports go in the app's or the tool's config. An animation duration or offset used once stays inline. Constants that stay in code and configure one thing form one object with a doc line per field (`const PROBE = { footHeight: 0.03, serifRatio: 1.4 }`), not loose `FOOT_HEIGHT` and `SERIF_RATIO`.
+- **Keep each entity's facts in one table.** One row per item holding all its fields (`{ key, label, limit }`), not parallel maps keyed by the same keys, which drift apart.
 - **Write small functions that each do one thing and read top to bottom without jumping.** A monolithic `const layout = () => {...}` hides its steps. Keep the split honest: two or three functions for one job, not one per trivial line.
 - **Prefer explicit returns and block bodies over chained one-line arrows.** Slightly longer code that reads in one pass beats compression. Do not pad it either.
 - **Write a long callback as a named function with braces, not an inline lambda.** A multi-statement body in a call argument hides the flow.
-- **Pass a function reference directly when the arguments line up.** `.catch(handleError)`, not `.catch(err => handleError(err))`.
+- **Pass a function reference directly when the arguments line up.** `.catch(handleError)`, not `.catch(err => handleError(err))`. Write no function that only forwards a call, since a template handler can make the call itself.
 - **Reserve `build` for functions that assemble a model from many parts.** Name every other function for the one thing it does.
 - **Do not mix class-based and function-based logic in one file.** Pick the style the file already uses.
+- **Write a class when helpers keep passing the same state to each other,** or when a module adapts an outside package.
 - **Replace a manual per-case list with one typed list of objects read by a small typed utility.** Use a glob or pattern entry instead of listing every extension or sub path, and keep the utility with the module that owns the data.
 - **A helper that takes a `RegExp` uses it as given.** Do not compile strings into patterns or change the caller's flags. Treat a string term as a literal substring.
 - **Write a regex as a literal, not through `String.raw`.** When it is hard to read, build it with a readable regex builder, because a pattern nobody can read cannot be reviewed.
@@ -77,7 +85,7 @@ control flow.
 
 - **Return early instead of nesting.** Exit on null and on failed guards first. Break up nested callbacks, name a complex condition in a variable, and split a long return line across two lines.
 - **No nested ternaries.** Use early returns, a named helper, or a function with `if` blocks and returns.
-- **Brace every `if` and loop body,** even one-liners.
+- **Brace every `if` and loop body, except a one-line guard.** `if (!user) return null`, `continue` or `throw` stays on one line. Anything more gets braces.
 - **One statement per line.**
 - **Use `for...of` and `Object.entries`.** Not `for...in` with `hasOwnProperty`, and not `[...arr].forEach`. A project rule that forbids `.forEach` wins over taste.
 - **Use flat `await`, and make a handler `async` only when it awaits.** Not nested `.then().catch()` chains. A plain synchronous handler also avoids races between calls.

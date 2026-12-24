@@ -11,6 +11,7 @@ queries, migrations and logging. The general rules still apply.
 - **Use one response contract for success, failure and no-op.** Never add a second wrapper shape. Diff a success payload against a failure payload: every key (`data`, `message`, `code`) is either on both or on neither.
 - **Throw through the project's error helper with a machine-readable code.** Normalise an error before logging it. When the failure came from the backend, forward its response or let the request fail, because an error you cannot handle replaces the one the backend would give.
 - **Health and status endpoints catch their own failures** and return status data (`{ database: "disconnected" }`).
+- **Never cache a failure.** A 404 or error gets no long-lived header, or a file requested mid-deploy stays missing. A failed upstream call throws instead of returning `{}`.
 - **Fetch through the project's existing cache layer, on the server as on the client.** Do not build a bespoke structure beside it or stack a second caching layer on it.
 - **Keep a request helper to the endpoint call.** Callers own caching, params and pagination, and code that does not belong to the endpoint is removed from it.
 - **Send a custom header only on the requests that need it.** Check every entry in a condition list, because a redundant entry sends the header to every internal route and can fail on CORS.

@@ -5,13 +5,13 @@ warnings.
 
 ## Strict types
 
-- **No `any` and no `as` casts.** `as const` is not a cast, and is added only when the checker needs it. Fix the type at its source, and try a generic parameter first. Add a type workaround or augmentation only after `tsc` reports the error it fixes. The only exceptions: narrowing `unknown` right after runtime validation, or working around a documented bug in a library's types. Name the reason in a one-line comment.
+- **No `any` and no `as` casts.** `as const` is not a cast. Prefer declaring the type and annotating (`export const ROUTES: Route[] = [...]`). Where the project already uses `as const`, or a literal type is genuinely needed, use it, carefully: never as decoration on a value whose type nothing reads. Fix the type at its source, and try a generic parameter first. Add a type workaround or augmentation only after `tsc` reports the error it fixes. The only exceptions: narrowing `unknown` right after runtime validation, or working around a documented bug in a library's types. Name the reason in a one-line comment.
 - **Hand back with zero type errors.** Fix every "possibly undefined" error. Never silence errors with an ambient shim such as `shims-vue.d.ts`.
 - **Annotate exported objects at the declaration.** `export const fade: TransitionStyle = { ... }`, or a typed factory function the project provides. Use `satisfies` only when the annotation would widen the type (a `Record<string, Style>` annotation loses the literal keys), and `as const` last. Never put a cast on each element.
 - **Install the vendor's type package instead of hand-writing declarations for a third-party API.** Invented interfaces drift from the real shape.
 - **Narrow with a plain guard (`?.`, `if (!body)`) instead of intersecting types to satisfy the checker.** The intersection hides the real shape.
 - **Type a partial fixture with `Pick<RealType, ...>`.** A hand-written partial interface drifts from the real type.
-- **Let generics infer from typed inputs** instead of passing type arguments by hand. Your own request helper takes the endpoint and infers the response type from it, the way `fetch` does.
+- **Write no type that inference already gives,** such as a type argument, a template ref hint or a tuple annotation. Your own request helper takes the endpoint and infers the response type from it, the way `fetch` does.
 - **Do not use `as const` on objects holding computed values.** Type them as `Record<Key, Value>`. Keep units uniform so entries can be added together.
 - **Derive initial state from the options list.** `ref<string>(options[0])`, not the first literal repeated and not a tuple assertion.
 - **Every modifier earns its place.** `readonly` only where a mutation would cause a bug. `export` only for symbols something imports. `?` only for fields that can be missing.

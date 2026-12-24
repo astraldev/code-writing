@@ -8,6 +8,8 @@ is in `dotfiles` (`.agents/rules/working-agreement.md`). General test rules
 ## What earns a test
 
 - **Test your own layer, and what the user sees and what the backend receives.** Do not test a third-party library's internals, platform behaviour such as `JSON.parse`, trivial get and set primitives, or prop-to-attribute forwarding, and drop a case that only restates the code. A wrapper is often fully defined by four focused tests.
+- **Every test stands for a problem a user or caller would hit.** A test that checks a getter, a constant, an id string or arithmetic the language does (`+`) protects nothing. If no realistic failure would turn the test red, delete it.
+- **Test a layer through the layer above when that catches it.** If `B` builds on `A` and a break in `A` makes `B`'s tests fail, test `B` and skip `A`. Test `A` on its own only for what `B` cannot pinpoint, such as the edge cases of a calculation. Never test one behaviour at two layers: when `A`'s tests already cover a case, `B`'s tests leave it out.
 - **Do not write a test that imports a config and checks it verbatim.** Test the behaviour the config produces.
 - **When asked to add tests for a unit that has none, write the full set for it.** Add the missing test utilities too, and a fix to a tested unit still follows the regression rule below.
 - **New pure utilities get unit tests.** Cover the edge cases that matter, such as inherited prototype keys.
@@ -27,23 +29,27 @@ is in `dotfiles` (`.agents/rules/working-agreement.md`). General test rules
 
 ## Layout
 
-- **Default to unit tests of pure functions.** Pull logic out of framework code into pure helpers and test those. When reactivity matters, mount a tiny host component, not the whole app.
+- **Test through the public interface first,** such as the command, the route or the rendered page, since one test there covers every layer under it. Add a unit test of a pure function only for what that cannot pinpoint, and pull the logic out of framework code to test it. When reactivity matters, mount a tiny host component, not the whole app.
 - **Keep unit and integration tests in separate folders with separate environments.** Unit tests stay fast and DOM-free. Framework render tests go in integration.
 - **Keep a shared package's tests in that package,** not in one of its consumers.
 - **Commit fixtures** in `test/fixtures/` or `__fixtures__/`, or inline a minimal shape. Never read fixtures from a build cache or gitignored folder.
+- **Build test inputs from real fixtures, not hand-typed values that imitate real data.** Invented numbers look like measurements, tie the test to nothing, and drift from what the code meets. Start from a real fixture and change only what the test is about.
 - **Name browser tests by folder or suffix** (`.browser.test.ts`), never by a tag comment.
+- **In browser tests, find elements by data attributes the app owns** (`data-action`), never by wording or looks, so a redesign does not break them.
 - **Browser tests that run, run in every engine the project supports** (Chromium, Firefox, WebKit), and fail clearly when a browser binary is missing.
 
 ## Running tests
 
-- **Run only the tests the change affects.** Use the runner's own option (`vitest --changed`, a path) before writing a custom script.
-- **Do not start extra dev servers or builds to run tests,** and stop any background process you started.
+- **Run only the tests the change affects, locally and in CI.** Use the runner's own option (`vitest --changed`, a path) first. When it cannot tell, as with browser tests against a built site, map areas to test files and run everything for a file the map does not know. A version bump alone runs none.
+- **Spend compute once.** Make one build and one full pass after the work is approved, not after each edit or commit. Run heavy jobs one at a time on a developer's machine, start no extra server or build just to run tests, and stop what you started.
 - **Do not run a visual comparison right after regenerating its baselines on the same code.** It proves nothing.
 
 ## Style
 
+- **A test file reads like a story.** Each `describe` names a situation (`an expired session`, `a cart with one item`), and each `it` is one sentence about what happens in it, so the file reads top to bottom as the unit's behaviour.
 - **Add a test to the existing file for that module.** Do not create a new file for one function.
-- **Collapse copy-pasted cases, and keep a small unit to a handful of tests.** Forty near-identical lines become a shared setup helper and a few grouped assertions, and fewer cleaner tests beat a matrix.
+- **One test per behaviour.** Assertions that check one behaviour from several angles (any letter case, a typo, part of a name) go in one test. Forty near-identical lines become a shared setup helper and a few grouped assertions, and fewer cleaner tests beat a matrix.
+- **Prune a suite that has grown.** List every test, delete each one a higher layer already covers or that no realistic failure would turn red, then merge what is left down to one test per behaviour.
 - **Make each test title say what its assertions prove.** A reader should know the behaviour from the title alone.
 - **Put fixtures and helpers inside the `describe` block that uses them, unless several blocks share them.** In a single-`describe` file, module-level helpers are fine.
 - **Prefer separate `it` blocks over a wide `it.each` table.** If the repo already uses tables, ask before copying the pattern.
@@ -57,5 +63,5 @@ is in `dotfiles` (`.agents/rules/working-agreement.md`). General test rules
 ## Fixing broken tests
 
 - **When a rewrite fails an existing test, the rewrite is wrong.** Tests state what the code owes. Remove a test only when the feature it covers is removed.
-- **Fix the cause, not the test.** Target a semantic selector the app owns instead of adding a global mixin to a library.
+- **Fix the cause, not the test.** Target a semantic selector the app owns instead of adding a global mixin to a library. Find why a flaky test fails, such as a reload before a save finished, before raising a time limit.
 - **Fix test type errors in config or types.** Do not add ambient shims or rewrite `.vue` fixtures as `.ts` to quiet `tsc`.
