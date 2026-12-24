@@ -7,7 +7,8 @@ Report each item as **pass** (with the command output or file and line), **fixed
 Run in bash from the repo root. Each prints candidates. Judge every hit.
 
 ```bash
-BASE=$(git merge-base HEAD origin/main)    # or the branch the work started from
+# The branch the work started from. Without a remote, HEAD covers uncommitted work.
+BASE=$(git merge-base HEAD origin/HEAD 2>/dev/null || git merge-base HEAD origin/main 2>/dev/null || git rev-parse HEAD)
 
 # Every added line as file:line: text, including untracked files.
 ADDED() {
