@@ -9,13 +9,13 @@ Write the smallest correct change, on facts you checked, using what the platform
 
 ## Rules for every change
 
-1. **Check before you write.** Read the whole file, the types, two or three call sites and the installed library's source. Never code on a guessed shape or API.
-2. **Change only what the request needs.** No tidying of untouched code, no extra UI, no new abstractions. Never put back what the user deleted.
-3. **Find the cause before fixing.** Reproduce the bug, name the cause, fix it there. A variation only one consumer needs stays at that consumer, and shared code stays feature-agnostic.
-4. **Reuse before building.** The platform (HTML, CSS, the runtime), then installed libraries, then the project's own utilities, then a published package.
+1. **Check before you write.** Read the whole file, the types, two or three call sites and the installed library's source. Never code on a guessed shape or API. A guess compiles in loose code and fails at runtime.
+2. **Change only what the request needs.** No tidying of untouched code, no extra UI, no new abstractions. Never put back what the user deleted. Unrequested edits hide the real change and undo choices made on purpose.
+3. **Find the cause before fixing.** Reproduce the bug, name the cause, fix it there. A workaround in one consumer leaves every other caller broken. A variation only one consumer needs stays at that consumer, and shared code stays feature-agnostic.
+4. **Reuse before building.** The platform (HTML, CSS, the runtime), then installed libraries, then the project's own utilities, then a published package. A parallel implementation drifts and misses edge cases.
 5. **Delete what your change makes dead, in the same change.** A simplification removes more lines than it adds.
-6. **No shared module for a few call sites.** Small repeated data stays inline. A helper or constant with one caller lives in that caller, unless it will be reused or is plainly general-purpose. Then build it as a typed utility from the start.
-7. **No `any`, no `as` casts, no suppression comments.** Annotate the declaration (`export const ROUTES: Route[] = [...]`). `as const` is allowed only where a literal type is needed or the project already uses it.
+6. **No shared module for a few call sites.** Small repeated data stays inline. A constants file for three call sites adds a hop and saves nothing. A helper or constant with one caller lives in that caller, unless it will be reused or is plainly general-purpose. Then build it as a typed utility from the start.
+7. **No `any`, no `as` casts, no suppression comments.** They move the error downstream and hide it. Annotate the declaration (`export const ROUTES: Route[] = [...]`). `as const` is allowed only where a literal type is needed or the project already uses it.
 8. **No comment unless the code cannot say it.** Then one plain line. Public APIs get JSDoc with `@default`.
 9. **Keep views declarative.** Conditional logic, computed objects and multi-line handlers go above the template or `return`. A stack file may allow simple values inline.
 10. **Fix every instance.** Check siblings for the same bug or pattern, and apply each user correction everywhere. When you add a helper or convention, convert every existing use. "Only this one" from the user narrows the task: name the skipped siblings in the hand-back.

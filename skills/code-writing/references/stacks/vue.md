@@ -16,7 +16,7 @@
 - `v-once` for HTML that JavaScript manages.
 - Render `<img>` only when its source exists.
 - Keep inline components flush with punctuation, through the formatter's inline-element list if needed.
-- Developer-authored HTML uses the trusted path. Sanitise only user content, and do not loosen the sanitiser for one consumer.
+- Developer-authored HTML uses the trusted path. Sanitise only user content, and do not loosen the sanitiser for one consumer, since it ships to every client.
 
 ## Styling
 
@@ -37,10 +37,10 @@
 
 - One source per piece of state. Merge extra data into it instead of a parallel computed with its own dedupe.
 - Read the loaded store first, fetch only what is missing, and write fresh data back to the shared cache.
-- Plain variables for state the template never reads. Loop over the static source when no reactivity is needed.
-- `shallowRef` for booleans and external mutable instances (with a version counter), `ref` for strings and objects. Do not convert a `ref` whose nested fields are read.
+- Plain variables for state the template never reads, since tracking it buys nothing. Loop over the static source when no reactivity is needed.
+- `shallowRef` for booleans and external mutable instances (with a version counter), `ref` for strings and objects (mutating an object in `shallowRef` updates nothing). Do not convert a `ref` whose nested fields are read.
 - `useTemplateRef` for template refs.
-- No refs in per-frame callbacks. Debounce writes from hot events.
+- No refs in per-frame callbacks, where tracking causes jitter. Debounce writes from hot events.
 - A watcher is a last resort: use a computed, a call where the change happens, or VueUse. Give explicit sources, compare structurally while ignoring callback fields, never `watchEffect` on params with callbacks (it loops), and stop one-time watchers.
 - Pass getters to composables that call `toValue()`.
 - `getCurrentInstance()` still works after a top-level `await` in `<script setup>`.
@@ -63,8 +63,8 @@
 
 ## i18n
 
-- A feature's keys share one ancestor key, grouped by role (columns, states, labels), without over-nesting. With per-module locale files, a feature with many strings gets its own.
-- Write full literal keys, never built from a variable, and call `t()` where text renders. Data modules return keys. Fold fragments like "(optional)" into the string.
+- A feature's keys share one ancestor key, since flat keys collide, grouped by role (columns, states, labels), without over-nesting. With per-module locale files, a feature with many strings gets its own.
+- Write full literal keys, never built from a variable, so they can be searched, and call `t()` where text renders. Data modules return keys. Fold fragments like "(optional)" into the string.
 - Prefer `useI18n({ useScope: "parent" })` to an `<i18n>` block in children. If it fails, find out why before passing `t`.
 
 ## Vue checks

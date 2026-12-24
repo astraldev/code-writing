@@ -7,17 +7,17 @@ Defaults for a project that has not decided. The project's own tooling wins.
 - Use the project's package manager, else `pnpm` or `bun`, never `npm`. Never switch to get past an install error. Use framework CLIs (`nuxi module add`).
 - One runtime per project: Bun for everything, or Node with pnpm.
 - Share versions through a catalog (`catalog:`). Deduplicate after changes.
-- Declare every package you import. Remove what nothing imports, `optimizeDeps` entries included, in the change that migrates the last caller.
+- Declare every package you import, since an update can drop a transitive one. Remove what nothing imports, `optimizeDeps` entries included, in the change that migrates the last caller.
 - Pin the runtime and CI image to the LTS number.
-- Never install a transitive peer by hand. Find the compatible version.
+- Never install a transitive peer by hand, which hides the version conflict. Find the compatible version.
 - Do not bump past the target runtime (Expo Go) or downstream tools.
-- Dependency bots run quarterly or not at all.
+- Dependency bots run quarterly or not at all, because weekly pull requests are noise.
 - In a published library: runtime needs in `dependencies`, host frameworks and heavy tools in optional `peerDependencies`, broad host ranges, and a check that the packed package resolves under strict `pnpm` (`optimizeDeps.include`, subpath imports, `catalog:` refs). Keep an example consumer outside the workspace and install it in CI.
 
 ## Adding a dependency
 
 - Not for a few lines of code. Yes for a solved, complex problem: markdown, time zones, schemas, glob matching. Check the registry before custom code outgrows one screen.
-- In an app, put it behind your own interface in one adapter file, contract test first. Keep its names and types out of server code.
+- In an app, put it behind your own interface in one adapter file, so it can be replaced, contract test first. Keep its names and types out of server code.
 - Avoid heavy or poorly tree-shaken libraries (`rxjs`, `ramda`, deep-equal helpers). When you use three functions, let the bundler inline them.
 - No polyfills for unstandardised proposals, no extra reactivity engines.
 - Do not tell users to install what your module bundles.
@@ -36,7 +36,7 @@ Defaults for a project that has not decided. The project's own tooling wins.
 - Use a standard bundler (`tsdown`, Vite) and standard tools (`ffmpeg`), not custom builds or heavy foreign toolchains.
 - Derive build data and groupings from source. No hand-kept path lists, no duplicate generated files.
 - Repo scripts are TypeScript or JavaScript, ideally one small CLI (`citty`). Not Python or clever shell.
-- No shell or git command inside a config file. Read an env variable CI sets.
+- No shell or git command inside a config file: the build fails where the tool is missing. Read an env variable CI sets.
 
 ## Linting
 
@@ -49,9 +49,9 @@ Defaults for a project that has not decided. The project's own tooling wins.
 ## Scripts and CI
 
 - Same script names in every package: `test`, `test:unit`, `test:integration`, `typecheck`, `lint`, `lint:fix`, `clean`, `build`. `lint` never typechecks. The root has a `typecheck` too. `lint:fix` runs every linter.
-- CI calls the root scripts, with no manual step, force flag or unset env flag. Pre-install hooks cannot use dev dependencies.
+- CI calls the root scripts, with no manual step, force flag or unset env flag. Pre-install hooks cannot use dev dependencies, which are not installed yet.
 - Keep CI short, with files split by purpose. Check only what changed, in parallel, sharing caches and one build, splitting slow checks across machines. Cancel superseded runs.
-- Enforce commit message rules in a git hook.
+- Enforce commit message rules in a git hook, so they fail before the push.
 - Block a deploy over a fixed budget for server CPU time and page speed. Offer a hotfix path that skips slow checks, used only when the user asks.
 - Turn off third-party telemetry when policy says so.
 
@@ -59,4 +59,4 @@ Defaults for a project that has not decided. The project's own tooling wins.
 
 - Use the project's release script (`changelogen`). Never hand-edit the version or `CHANGELOG.md`, which is technical, generated from commits, with a compare link per release.
 - Every deploy has its own version, shown in the app. Raise the patch, unless the user names a number, in the last commit before the push. Docs, test and CI changes need none.
-- Deploy when the version differs from the live one, not from the last push.
+- Deploy when the version differs from the live one, not from the last push: a cancelled run would lose its release.

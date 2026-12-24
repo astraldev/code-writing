@@ -4,10 +4,10 @@
 
 - Parse, guard, delegate, return. Queries, outbound calls and permission checks live in domain modules. Read input through the framework's accessors.
 - Read two or three sibling routes and match their response shape. Success, failure and no-op share one contract: every key is on both or neither.
-- Throw through the project's error helper with a machine-readable code. Normalise an error before logging it. Forward a backend failure as it is.
+- Throw through the project's error helper with a machine-readable code. Normalise an error before logging it. Forward a backend failure as it is: an invented error replaces the real one.
 - Health endpoints catch their own failures and return status data.
-- Never cache a failure. A failed upstream call throws, it does not return `{}`.
-- Use the project's cache layer, never a second one. Invalidate by flag or group, not the whole cache.
+- Never cache a failure, or a file requested mid-deploy stays missing. A failed upstream call throws, it does not return `{}`.
+- Use the project's cache layer, never a second one. Invalidate by flag or group, not the whole cache, which costs every caller a cold start.
 - A request helper only calls the endpoint. Callers own caching, params and pagination.
 - Send a custom header only where needed. Extra ones can fail CORS.
 - The server decides values it owns (app version), never the request body.
@@ -35,12 +35,12 @@
 - Hash cached credentials, and cap their TTL at the token's expiry. Re-check revocable account state on every request.
 - Validate `aud` and `iss` on third-party tokens.
 - Shared header secrets are built and verified in one module.
-- Missing security config warns at boot and fails closed. Required env vars are required in the schema. A destructive control needs its own key.
+- Missing security config warns at boot and fails closed. Required env vars are required in the schema, since an optional marker hides a missing secret until use. A destructive control needs its own key.
 
 ## Queries and schema
 
-- Guard single-row reads and `.returning()` writes: read `rows[0]`, throw not-found.
-- Count and page queries share one filter. One pagination parser bounds `limit`.
+- Guard single-row reads and `.returning()` writes: read `rows[0]`, throw not-found, since `const [row] =` hides `undefined` and an update that matched nothing returns 200.
+- Count and page queries share one filter, or totals and rows disagree. One pagination parser bounds `limit`.
 - Only best-effort side effects (audit logs, analytics) may swallow errors.
 - A schema change updates validators, client types, seeds, admin forms, search fields and caches together.
 - Every schema change and seed goes through the migration tool. DDL that hangs in a transaction gets its own migration.

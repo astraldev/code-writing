@@ -4,20 +4,20 @@
 
 ## SSR
 
-- Fix the server path instead of wrapping in `<ClientOnly>`. Do not wrap SSR-safe composables in `useMounted()`.
+- Fix the server path instead of wrapping in `<ClientOnly>`, which hides the SSR bug. Do not wrap SSR-safe composables in `useMounted()`.
 - Seed shared state and randomness with `useState`, not `onMounted`. Use `onPrehydrate` for state that must be right before hydration.
 - Guard `window`, `document` and `requestAnimationFrame`.
 - Animate on client navigation only. No global listener changes attributes of server-rendered elements.
-- State read during SSR goes in a cookie, not `localStorage`. A client-only latch is a plain variable, not `useState`.
+- State read during SSR goes in a cookie, not `localStorage`. A client-only latch is a plain variable, not `useState`, which serialises into the payload.
 - Server and client versions of one behaviour change together.
 - `<noscript>` fallbacks go once in `nuxt.config.ts`. Inlined scripts need no `useHead`. Other third-party scripts load with `requestIdleCallback`.
 
 ## Data
 
-- Call `useAsyncData` or `useFetch` in setup and return it directly. Handlers are pure and return `null`, not `undefined`. Copy the closest existing loader. Use `useNuxtData` before a custom hydration workaround.
+- Call `useAsyncData` or `useFetch` in setup and return it directly. Handlers are pure and return `null`, not `undefined`, which makes the client refetch. Copy the closest existing loader. Use `useNuxtData` before a custom hydration workaround.
 - Call `useNuxtApp()` before any `await`. Never call it or `useRuntimeConfig()` at module scope.
 - Authenticated fetches run only when authenticated, refresh on the transition, clear on logout, and are not keyed on user id.
-- Start independent calls together at page level.
+- Start independent calls together at page level, since stacking by component depth runs them in series.
 - Ask the backend to add a count or flag to an existing response instead of fetching it in `onMounted`.
 - Before disabling server fetching or changing a key, read every caller and page that reaches it, including pages opened by URL.
 
@@ -33,7 +33,7 @@
 
 ## Nitro and navigation
 
-- Cache external API calls.
+- Cache external API calls, or every reload spends the rate limit.
 - Every endpoint has a handler, even a pass-through, or its type loses fields.
 - Reject with `createError`.
 - `validate` returns a boolean. Redirects go in middleware, inline when for one page. Choose `replace` or `push` by where the user came from.

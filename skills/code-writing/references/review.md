@@ -14,12 +14,12 @@ Keep a project's workaround in that project. Do not make it a universal rule.
 
 ## Handling findings
 
-- Fix confirmed findings in place and re-verify. Bring the user only decisions that are theirs, one at a time. "Why does X do this?" about a rule break means fix it.
+- Fix confirmed findings in place and re-verify. A list to approve costs the user a turn per obvious fix. Bring the user only decisions that are theirs, one at a time. "Why does X do this?" about a rule break means fix it.
 - A finding is a claim, from you or a subagent. Check it against source, types and callers, or run the code. One that says callers break names those callers.
 - Settle a dispute with the line, the library source or a run. If the finding was right, fix it and name the commit.
 - Label suggestions as suggestions. Only a defect is a bug.
 - Log redesigns where the project keeps issues (often `todo.md`) with file, line and observable outcome. Build after approval.
-- Clear recurring debt early in a migration.
+- Clear recurring debt early in a migration, before later phases multiply it.
 
 ## Your own diff
 
@@ -37,11 +37,11 @@ Before the user first sees it:
 
 ## Second review
 
-Get a fresh-context review for large features, ports, subtle bugs, concurrency, caching, native code, big merges, or anything that feels overbuilt. Give it the intent, the hard constraints, and a request for evidence per item. When agents read in bulk, use two models.
+Get a fresh-context review for large features, ports, subtle bugs, concurrency, caching, native code, big merges, or anything that feels overbuilt. Give it the intent, the hard constraints, and a request for evidence per item. When agents read in bulk, use two models, because one reader skews the result.
 
 ## Someone else's diff
 
-Read it against the base branch, with `git show` or `git log -p` before blaming a line. Separate formatting from logic, and weigh lines added against removed. After a port, say what behaviour changed. Then check:
+Read it against the base branch, with `git show` or `git log -p` before blaming a line, since reordered code looks new. Separate formatting from logic, and weigh lines added against removed. After a port, say what behaviour changed. Then check:
 
 1. Scope: only what was asked, dead code gone, no silent API break.
 2. Reuse: platform and existing primitives before new helpers.

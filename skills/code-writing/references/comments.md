@@ -2,7 +2,7 @@
 
 ## Internal comments
 
-Default is none. Keep a comment only when all three hold:
+Default is none: a comment that repeats the code goes stale and hides the ones that matter. Keep a comment only when all three hold:
 
 1. A better name, type or guard could not say it.
 2. A reader with no context understands it, in plain words.
@@ -13,7 +13,7 @@ A comment that survives:
 - Is one line after a blank line, directly above the code it explains. If it needs more, rename the code first.
 - States the mechanism or reason, not the steps: `// Return early so the native file manager does not open`.
 - Suits domain facts and library gaps: `// subscriptionId present means edit, not a new follow.` When it names a cause, it also says what the code does about it.
-- Is verified. For a claim about a dependency, open its source.
+- Is verified. For a claim about a dependency, open its source. A wrong comment is worse than none.
 - Does not describe the caller, other functions or one caller's option.
 - Uses exact counts, not "various" or "above". Sibling comments are worded in parallel.
 
@@ -29,7 +29,7 @@ Never write section banners (`// ---- Handlers ----`, `// 1. Refs`, `<!-- Header
 
 ## Public API JSDoc
 
-- Document every exported option, prop, type field and composable, never one field and not its siblings.
+- Document every exported option, prop, type field and composable, never one field and not its siblings, since partial hover docs send readers back to the source.
 - Add `@default` wherever there is one: `/** Animation duration in ms. @default 400 */`
 - Describe what the caller observes, not how it works: creation and disposal first, then updates.
 - Link the paper or article above a non-obvious algorithm. A deliberate reimplementation gets one line naming what it matches.
