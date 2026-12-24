@@ -1,64 +1,44 @@
 # React Native and Expo
 
-Rules for React Native screens, theming, native UI, haptics and Jest with Expo.
-The general rules still apply.
+## Components
 
-## Component order
-
-Keep this order inside a component: imports, types, constants, props,
-context and store hooks, local state, derived values, handlers, effects,
-early returns, `return`. No section banners (`// Handlers`).
-
-## JSX
-
-- **Move complex decisions above the `return`.** Multi-branch conditionals, `isDark ? ... : ...` branches over several values, and handlers with more than one statement leave the JSX.
-- **Leave simple things inline.** A static style array (`[styles.card, { color }]`), a one-call arrow (`() => setOpen(false)`), a field mapper (`option => option.value`) and one two-way string ternary stay in the JSX, so the reader does not jump around for flat values.
-- **Look for an existing `use<Feature>` hook before adding `useState`.** Forms, validation, pagination and selection usually have one.
-- **Let the shared screen layout own safe areas, headers and scrolling.** A screen passes a title and children.
+- Order: imports, types, constants, props, context and store hooks, state, derived values, handlers, effects, early returns, `return`.
+- Conditional styles (`isDark ? ... : ...`) and multi-statement handlers go above the `return`. Static style arrays, one-call arrows and a two-way string ternary stay inline.
+- Look for a `use<Feature>` hook before adding `useState`.
+- The shared screen layout owns safe areas, headers and scrolling.
 
 ## Native UI
 
-- **Use native tabs and native scrolling** instead of custom scroll-hide listeners.
-- **Active tab icons are filled, and every tab has an icon.**
-- **On screens with `headerShown: false`, pad the top by `insets.top`** so content clears the status bar.
-- **Avoid `@expo/ui/jetpack-compose`** unless the project uses it. Its host boundaries and `<Text>` handling cause runtime errors.
-- **Use `@expo/vector-icons` when targeting both platforms.** SF Symbols are iOS-only.
-- **Guard effects in navigators that keep screens mounted** (`lazy: false`). Each mounted screen runs the shared effect. Return early when the screen is not the active one.
-- **Keep guards for platforms not shipped yet.**
-- **Enable screen-capture protection only on screens with sensitive typable fields.**
-- **Sign out of a social SDK as soon as the credential exchange succeeds.** The app's own session carries from there.
-- **Clear the client query cache on manual logout and on token-expiry logout.** The next account must not see stale data.
-- **Ask for OS permissions only from a direct user action,** never on mount.
-- **Use haptics only for state toggles and important actions.** Not for navigation cards, chips, close buttons or back taps.
+- Native tabs and scrolling. Every tab has an icon, filled when active.
+- With `headerShown: false`, pad the top by `insets.top`.
+- `@expo/vector-icons` for both platforms. Avoid `@expo/ui/jetpack-compose` unless the project uses it.
+- In navigators that keep screens mounted (`lazy: false`), effects return early when the screen is not active.
+- Keep guards for platforms not shipped yet.
+- Screen-capture protection only on screens with sensitive fields.
+- Sign out of a social SDK once the credential exchange succeeds. Clear the query cache on manual and token-expiry logout.
+- Ask for OS permissions only from a user action.
+- Haptics only for toggles and important actions, never navigation, chips or close buttons.
+- Change native settings through config plugins, and keep `android/` and `ios/` untracked.
 
 ## Theme and layout
 
-- **Check `@deprecated` in the token module before using a token.** Leave existing uses in untouched files alone.
-- **Keep colours out of `StyleSheet.create`.** A static stylesheet cannot follow a light or dark switch. Layout goes in the stylesheet, colours come from the theme above the `return`.
-- **Check WCAG AA contrast in both themes.** Help text stays at body size.
-- **iOS shadows point down** (`shadowOffset.height` greater than `shadowRadius`). Do not use `elevation` for them, since Android casts it on all sides. In dark mode use a hairline border instead.
-- **Adjust flex and alignment before adding wrapper views or fixed widths.** When you remove a wrapper, restore the centring or spacing it provided. Read the full computed style before swapping a tag.
-- **Centre text with flex and a balancing spacer,** not absolute positioning.
-- **Give pressables tight hit bounds, and take handle and border colours from theme tokens in light and dark.**
-
-## Native config
-
-- **Change native settings through Expo config plugins and keep `android/` and `ios/` untracked.** A clean prebuild regenerates hand edits.
+- No colours in `StyleSheet.create`. They come from the theme, above the `return`. Skip `@deprecated` tokens.
+- AA contrast in both themes. Help text is body size.
+- iOS shadows point down (`shadowOffset.height` above `shadowRadius`), without `elevation`. Dark mode uses a hairline border.
+- Adjust flex before adding wrappers or fixed widths. Removing a wrapper restores its spacing. Centre text with flex and a spacer.
+- Pressables have tight hit bounds, with handle and border colours from theme tokens.
 
 ## Jest with Expo
 
-- **Use the `jest-expo` preset,** not `react-native`.
-- **Load `.env.local` explicitly in Jest setup.** Jest does not read it the way Metro does.
-- **Put all ESM package exceptions in one `transformIgnorePatterns` regex.** Several entries combine so that everything is ignored.
-- **Transform `.svg` imports with `transform`,** not `moduleNameMapper`, which returns an object instead of a component.
-- **Mock globally only native modules with no JS fallback** (async storage, keychain, native SDKs). Utilities, loggers, hooks, routers and auth run for real so startup bugs fail tests.
-- **Wrap assertions in `waitFor`.** Never wrap `render()` in `act`, which throws unmounted-root errors.
-- **Render screens inside the real providers.**
+- `jest-expo` preset. Load `.env.local` explicitly in setup.
+- One `transformIgnorePatterns` regex holds every ESM exception. Several entries ignore everything.
+- `.svg` goes through `transform`, not `moduleNameMapper`.
+- Mock only native modules with no JS fallback. Render inside the real providers.
+- Assert in `waitFor`. Never wrap `render()` in `act`.
 
 ## React Native checks
 
 ```bash
-grep -n 'style={{' <file>                                   # inline style objects: hoist if conditional
+grep -n 'style={{' <file>                                   # hoist if conditional
 sed -n '/StyleSheet.create/,/^})/p' <file> | grep -nE '#[0-9a-fA-F]{3,8}|rgb'   # must be empty
-grep -nE '// *(Handlers|Derived|Styles|Effects|State)' <file>                    # banners: must be empty
 ```

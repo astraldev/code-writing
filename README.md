@@ -4,7 +4,7 @@ An agent skill that makes a coding agent write, structure, style, test, and
 review code the way one developer does, not the way a model does by default. It
 covers universal coding principles, naming, types, errors, comments, CSS and
 HTML, UI components, tests, dependencies, tooling, code review, and stack rules
-for Vue, Nuxt, React Native, and HTTP servers.
+for Vue, Nuxt, React Native, HTTP servers, and command-line tools.
 
 The rules come from real corrections across coding sessions and personal
 engineering standards. Prose rules stay in `writing` (`skills/writing/SKILL.md`),
@@ -15,7 +15,7 @@ commits, pushing, and delegation etiquette stay in `dotfiles` (`.agents/rules/`)
 
 ```
 skills/code-writing/
-  SKILL.md                        core rules, work orders, hand-back, routing
+  SKILL.md                        core rules, routing, hand-back
   references/
     principles.md                 scope, footprint, diagnosis, deletion, verification
     naming-and-structure.md       naming, modules, exports, functions, control flow
@@ -26,13 +26,13 @@ skills/code-writing/
     tests.md                      what earns a test, real over mocks, fixtures, suites
     dependencies-and-tooling.md   packages, bundle size, scripts, linters, CI, releases
     review.md                     review scope, fix-don't-report, self-review, second review
-    before-after.md               real rejected implementations and passing fixes
     checklist.md                  grep and read checks to run before hand-back
     stacks/
       vue.md                      Vue SFCs, reactivity, templates, slots, composables
       nuxt.md                     Nuxt SSR, config, runtime imports, prefetch, Nitro
       react-native.md             React Native JSX, theming, safe areas, Expo Jest
       server.md                   HTTP route handlers, envelopes, validation, guards, DB
+      cli.md                      command-line tools
 ```
 
 ## Install
