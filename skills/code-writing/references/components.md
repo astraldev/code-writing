@@ -6,7 +6,7 @@
 - A component with one consumer lives in that consumer's app, not the shared library.
 - Sections that look different get their own components, not one config-driven component. Uniform rows from data are fine.
 - A different meaning gets a new component. Do not turn a selection row into a link.
-- Fix a shared component's bug in it. Do not change it to suit one page: compose variants and class props at the call site, or put a restyle behind a prop. When its contract changes, update every consumer.
+- Fix a shared component's bug in it. Do not change it to suit one page: compose variants and class props at the call site, build a new design separately, and put a restyle behind a prop with existing features kept. When its contract changes, update every consumer.
 - A shared component, composable or plugin holds no option or branch for one feature. A page copying its styles means it needs a slot.
 - Core primitives do not import each other. Redefine the small local value.
 - Every framework target exposes the same props and events.
@@ -50,7 +50,7 @@
 ## Loading
 
 - Render the skeleton at once: the content's core shape, one shared shimmer.
-- A control that starts a request shows it and is disabled. Loading text keeps the idle layout.
+- A control that starts a request shows it and is disabled, and no global cursor rule overrides its wait cursor. Loading text keeps the idle layout.
 - Bound every polling state by a fixed number of checks.
 - Keep content on screen until the server replies. Mutate optimistically inside the rendering component, mark the item pending, leave the source state alone.
 

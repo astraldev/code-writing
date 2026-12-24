@@ -12,7 +12,7 @@
 - Name hooks after when they run (`onBeforePaint`).
 - Prefer semantic tokens (`--color-danger`) to scale steps (`--red-9`).
 - Do not alias a value just to rename it. Read user-configurable names from config.
-- Renames get their own change, not a bug fix. A renamed export renames its file and every reference. Fix misspelled filenames and tokens as soon as seen, repo-wide.
+- Renames get their own change, not a bug fix. Renaming an export also renames its file and updates every reference. Fix misspelled filenames and tokens as soon as seen, repo-wide.
 
 In libraries and wrappers:
 
@@ -30,7 +30,7 @@ In libraries and wrappers:
 - Never add `index` barrel files. Export only public entry points. Shared types go in `types.ts`.
 - Imports that leave their folder use a path alias, `./` is for siblings. Set aliases up once an import reaches `../../../`: `#name` in `package.json` `imports` per area (`"#store/*": "./src/store/*.ts"`), `~/` for `src/`.
 - Dependencies go one way. Utilities never import the core, a domain-agnostic core never imports UI, a storage or client class knows nothing about the app.
-- Cross-cutting concerns live in the one client every request passes through. Layouts lay out, normalizers normalize. A module does not import types from an unrelated domain.
+- Keep a feature's logic and preferences in the feature, not in a global settings file. Cross-cutting concerns live in the one client every request passes through. Layouts lay out, normalizers normalize. A module does not import types from an unrelated domain.
 - Protocol logic stays apart from any one provider. Each external source is one class behind a shared interface.
 - Split files that hold several concerns (one file per lint rule, setup and grading as separate pages). Group a multi-file component or helper-heavy feature in a folder, and keep single-file components flat.
 - Platform code gets its own folder (`src/macos/`). Static stubs are real files, not template strings.
@@ -39,7 +39,7 @@ In libraries and wrappers:
 
 ## Functions
 
-- Helpers and constants used by one function or composable live inside it. Never wrap a literal in a function or module: write `"/scripts/monitor.js"` where it is used.
+- Helpers and constants used by one function or composable live inside it, and those used by one file stay in that file. Never wrap a literal in a function or module: write `"/scripts/monitor.js"` where it is used.
 - A name earns its place when it says what the expression cannot: `clamp(value, min, max)`, not nested `Math.max(Math.min())`.
 - Merge near-identical handlers into one with a parameter (`step(-1)`, `step(1)`). Wrap a repeated guard in one helper that carries its own dependencies. When one function already owns a decision, change it there, not by branching at call sites.
 - Utilities are single-purpose. Add `omitProperties`, not an `omit` flag. Callers pass exclusions in.

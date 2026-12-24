@@ -17,7 +17,7 @@
 - `@layer`s go base, composite components, then consumer styles. No giant `:where(...)` list of components.
 - In a library, do not assume Tailwind or ship CSS in its `@layer base`. If both v3 and v4 are supported, check both syntaxes (`bg-[color:var(--x)]` and `bg-(--x)`, `!flex` and `flex!`).
 - Component tokens live in the component's file, listed at the top with one line each. No nested `var(--a, var(--b))` chains.
-- Pass dynamic values through a data attribute or custom property. For state shown to a distant component, use a global `:has()` rule.
+- Pass dynamic values through a data attribute or custom property, not a style-block `v-bind()` or `:deep()` with `!important`. For state shown to a distant component, use a global `:has()` rule.
 - A length `calc()` needs units even on zero (`0px`).
 - No `z-index` without an overlap you measured.
 - In Tailwind: no `@apply` with an important utility, and no complex selector chains in class strings.
@@ -49,7 +49,7 @@
 - Space siblings with `gap`, not child margins. Grid for page structure, wrapping flex for rows of items.
 - Siblings share edges and heights (`align-self: stretch`, `min-height`). Fix a scale's progression, not one outlier.
 - Align icons by their visible glyph, and balance padding optically.
-- Remove double chrome (inner borders, `<hr>` beside gaps). Removing chrome keeps its spacing.
+- Use few dividers and consistent input backgrounds. Remove double chrome (inner borders, `<hr>` beside gaps). Removing chrome keeps its spacing.
 - Labels stay on one line (`nowrap`, `line-clamp-1`) and chips keep a fixed size.
 - Build the layout as specified: equal spacing means equal values, and a relative request uses `%`, `svh` or `clamp()`.
 - Fix misalignment in the section's own spacing, not a component's padding. Make UI compact by restructuring it, not by shrinking padding.
@@ -59,7 +59,7 @@
 
 - Check every width in a real browser with the worst content: longest text, every script, smallest screen.
 - Decide responsive behaviour in CSS. Use container queries in resizable containers. Pair a height query with a width condition.
-- Do not hide content to fix a layout. To place text differently at two widths, render two copies and hide one, but never show two versions of a control at once.
+- Do not hide content to fix a layout, except a purely decorative image. To place text differently at two widths, render two copies and hide one, but never show two versions of a control at once.
 - Fix long translations with truncation or max width before per-language selectors.
 - Use `100svh` where `100dvh` would relayout.
 - No flash on load: theme is right before hydration, placeholders hide without waiting for mount, no column count from a measured width, client-only data starts from a default. No flash on close: keep dialog content until the transition ends. Round fractional pixels.
