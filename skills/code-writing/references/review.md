@@ -16,26 +16,27 @@ Keep a project's workaround in that project. Do not make it a universal rule.
 
 A finding is a claim until checked, and a report is not a fix.
 
-- Fix confirmed findings in place and re-verify. A list to approve costs the user a turn per obvious fix. Bring the user only decisions that are theirs, one at a time. "Why does X do this?" about a rule break means fix it.
-- A finding is a claim, from you or a subagent. Check it against source, types and callers, or run the code. One that says callers break names those callers.
-- Settle a dispute with the line, the library source or a run. If the finding was right, fix it and name the commit.
-- Label suggestions as suggestions. Only a defect is a bug.
-- Log redesigns where the project keeps issues (often `todo.md`) with file, line and observable outcome. Build after approval.
-- Clear recurring debt early in a migration, before later phases multiply it.
+- **confirmed findings:** Fix confirmed findings in place and re-verify. A list to approve costs the user a turn per obvious fix. Bring the user only decisions that are theirs, one at a time.
+- **"why does X do this?":** "Why does X do this?" about a rule break means fix it.
+- **checking a finding:** A finding is a claim, from you or a subagent. Check it against source, types and callers, or run the code. One that says callers break names those callers.
+- **disputed findings:** Settle a dispute with the line, the library source or a run. If the finding was right, fix it and name the commit.
+- **suggestions, severity:** Label suggestions as suggestions. Only a defect is a bug.
+- **redesigns, debt:** Log redesigns where the project keeps issues (often `todo.md`) with file, line and observable outcome. Build after approval.
+- **migrations:** Clear recurring debt early in a migration, before later phases multiply it.
 
 ## Your own diff
 
 The user's review is for decisions, not for mistakes you could have found. Before they first see it:
 
-- Run [`checklist.md`](./checklist.md), and check the project's `AGENTS.md`.
-- Ask why every modifier, parameter, helper, name and comment is there. "Nearby code does it" is no answer.
-- Re-apply every correction the user made this session.
-- Check subagent output for files nobody asked for.
-- Ask how often each hook fires and what layout it reads and writes.
-- Ask whether each async handler or event can fire twice or overlap, and whether a stale result can overwrite a newer one.
-- Walk the feature line by line from the first interaction to the last, including CSS that sets order.
-- Shrink a diff far larger than its cause.
-- Before a release, audit exports, defaults and templates.
+- **checklist:** Run [`checklist.md`](./checklist.md), and check the project's `AGENTS.md`.
+- **why is this here:** Ask why every modifier, parameter, helper, name and comment is there. "Nearby code does it" is no answer.
+- **earlier corrections:** Re-apply every correction the user made this session.
+- **subagent output:** Check subagent output for files nobody asked for.
+- **hook cost:** Ask how often each hook fires and what layout it reads and writes.
+- **double firing, overlap, stale results:** Ask whether each async handler or event can fire twice or overlap, and whether a stale result can overwrite a newer one.
+- **walkthrough:** Walk the feature line by line from the first interaction to the last, including CSS that sets order.
+- **oversized diff:** Shrink a diff far larger than its cause.
+- **before a release:** Before a release, audit exports, defaults and templates.
 
 ## Second review
 

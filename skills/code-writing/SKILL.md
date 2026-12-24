@@ -18,7 +18,16 @@ Write the smallest correct change, on facts you checked, using what the platform
 
 ## Read for the task
 
-Read `code.md` for any code change, then only the rows that apply. A scope at the start of a rule ("In a library") limits it to that case.
+Read `code.md` in full for a feature, a refactor or a new file, then only the rows that apply. You cannot search for a rule you do not know exists.
+
+For a small edit, or to check one point, search instead. Every rule is one line that starts with its keywords, and the reason it follows from opens its section:
+
+```bash
+grep -rniE '^- \*\*[^:]*(modal|cast)' references/    # by keyword, from this skill's folder
+grep -rniE '^## |^- .*timeout' references/code.md     # anywhere in a rule, with its section
+```
+
+A scope at the start of a rule ("In a library") limits it to that case.
 
 | Task | Read |
 | --- | --- |
