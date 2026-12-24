@@ -17,14 +17,10 @@ commits, pushing, and delegation etiquette stay in `dotfiles` (`.agents/rules/`)
 skills/code-writing/
   SKILL.md                        core rules, routing, hand-back
   references/
-    principles.md                 scope, footprint, diagnosis, deletion, verification
-    naming-and-structure.md       naming, modules, exports, functions, control flow
-    types-and-errors.md           strict TypeScript, generics, bounds, error handling
-    comments.md                   internal comments, patch headers, public JSDoc
-    css-and-html.md               platform-first CSS/HTML, tokens, layout, motion, a11y
-    components.md                 component design, overrides, wrappers, demos
+    code.md                       any code: facts, scope, reuse, names, types, errors, comments
+    ui.md                         CSS, HTML, components, motion, accessibility, wrappers
     tests.md                      what earns a test, real over mocks, fixtures, suites
-    dependencies-and-tooling.md   packages, bundle size, scripts, linters, CI, releases
+    tooling.md                    packages, bundle size, scripts, linters, CI, releases
     review.md                     review scope, fix-don't-report, self-review, second review
     checklist.md                  grep and read checks to run before hand-back
     stacks/

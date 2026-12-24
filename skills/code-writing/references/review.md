@@ -14,6 +14,8 @@ Keep a project's workaround in that project. Do not make it a universal rule.
 
 ## Handling findings
 
+A finding is a claim until checked, and a report is not a fix.
+
 - Fix confirmed findings in place and re-verify. A list to approve costs the user a turn per obvious fix. Bring the user only decisions that are theirs, one at a time. "Why does X do this?" about a rule break means fix it.
 - A finding is a claim, from you or a subagent. Check it against source, types and callers, or run the code. One that says callers break names those callers.
 - Settle a dispute with the line, the library source or a run. If the finding was right, fix it and name the commit.
@@ -23,7 +25,7 @@ Keep a project's workaround in that project. Do not make it a universal rule.
 
 ## Your own diff
 
-Before the user first sees it:
+The user's review is for decisions, not for mistakes you could have found. Before they first see it:
 
 - Run [`checklist.md`](./checklist.md), and check the project's `AGENTS.md`.
 - Ask why every modifier, parameter, helper, name and comment is there. "Nearby code does it" is no answer.
@@ -37,7 +39,7 @@ Before the user first sees it:
 
 ## Second review
 
-Get a fresh-context review for large features, ports, subtle bugs, concurrency, caching, native code, big merges, or anything that feels overbuilt. Give it the intent, the hard constraints, and a request for evidence per item. When agents read in bulk, use two models, because one reader skews the result.
+Whoever wrote the code reads what they meant, not what is there. Get a fresh-context review for large features, ports, subtle bugs, concurrency, caching, native code, big merges, or anything that feels overbuilt. Give it the intent, the hard constraints, and a request for evidence per item. When agents read in bulk, use two models, because one reader skews the result.
 
 ## Someone else's diff
 
