@@ -1,0 +1,34 @@
+## String.raw
+skills/code-writing/scripts/check.mjs:25: { name: "String.raw", pattern: /String\.raw/ },
+
+## debug output
+skills/code-writing/scripts/check.mjs:26: { name: "debug output", pattern: /console\.(log|debug|info|trace|dir)\(|debugger\b/ },
+skills/code-writing/scripts/check.mjs:136: console.log(`## ${result.name}\n${result.hits.join("\n")}\n`)
+skills/code-writing/scripts/check.mjs:140: console.log(`No hits: ${clean.join(", ") || "none"}`)
+skills/code-writing/scripts/check.mjs:141: console.log(`Checked ${added.length} added lines in ${codeFiles.length} code files`)
+skills/code-writing/scripts/check.mjs:142: console.log(`Compared with ${base.slice(0, 9)}`)
+skills/code-writing/scripts/check.mjs:143: console.log(git("diff", "--shortstat", base).trim())
+skills/code-writing/scripts/check.mjs:144: console.log(git("diff", "--no-ext-diff", "--no-color", base, "--", "*package.json").trim())
+
+## nested ternaries
+skills/code-writing/scripts/check.mjs:27: { name: "nested ternaries", pattern: /\?[^;?]*\?|\?[^;]*:[^;]*\?/, ignored: /\?\.|\?\?/g },
+
+## comments (skip URLs)
+skills/code-writing/scripts/check.mjs:2: // Lists lines a change added that may break a code-writing rule.
+skills/code-writing/scripts/check.mjs:3: // Usage, from the project: node check.mjs [base commit or branch]
+skills/code-writing/scripts/check.mjs:28: { name: "comments (skip URLs)", pattern: /(^|[^:])\/\/|\/\*|<!--/ },
+
+## !important
+skills/code-writing/scripts/check.mjs:30: { name: "!important", pattern: /!important/ },
+
+## layout reads (before writes, not per frame)
+skills/code-writing/scripts/check.mjs:36: pattern: /scrollWidth|getComputedStyle|getBoundingClientRect/,
+
+## text selectors (browser tests)
+skills/code-writing/scripts/check.mjs:40: { name: "text selectors (browser tests)", pattern: /getByText|hasText/ },
+
+No hits: any, casts, suppressions, destructured parameters, forwarding arrows, raw colours outside tokens, arbitrary sizes, fixed line heights, unitless 0 in calc, clickable divs, mocks (edges only), new barrel files, more than two exports, shell in config
+Checked 144 added lines in 1 code files
+Compared with 703ed8de6
+2 files changed, 8 insertions(+), 43 deletions(-)
+

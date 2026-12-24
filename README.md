@@ -29,6 +29,8 @@ skills/code-writing/
       react-native.md             React Native JSX, theming, safe areas, Expo Jest
       server.md                   HTTP route handlers, envelopes, validation, guards, DB
       cli.md                      command-line tools
+  scripts/
+    check.mjs                     lists added lines that may break a rule
 ```
 
 ## Install
