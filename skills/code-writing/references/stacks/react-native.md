@@ -33,7 +33,7 @@
 - `jest-expo` preset. Load `.env.local` explicitly in setup.
 - One `transformIgnorePatterns` regex holds every ESM exception. Several entries ignore everything.
 - `.svg` goes through `transform`, not `moduleNameMapper`.
-- Mock only native modules with no JS fallback. Render inside the real providers.
+- Mock globally only native modules with no JS fallback. Render inside the real providers.
 - Assert in `waitFor`. Never wrap `render()` in `act`.
 
 ## React Native checks

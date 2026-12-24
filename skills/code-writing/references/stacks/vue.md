@@ -70,6 +70,6 @@
 ## Vue checks
 
 ```bash
-grep -nE ':class="[[{]|:style="|import\.meta|<!--' <file>   # none in <template>
+grep -nE ':class="[[{]|:style="|import\.meta|<!--' <file>   # in <template>: no inline arrays or objects, import.meta or banners. A named :style binding is fine
 sed -n '/<template>/,/<\/template>/p' <file> | sed 's/?\.//g; s/??//g' | grep -nE '\? [^:]+ :'   # template ternaries
 ```

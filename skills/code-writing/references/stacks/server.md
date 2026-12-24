@@ -43,7 +43,7 @@
 - Count and page queries share one filter, or totals and rows disagree. One pagination parser bounds `limit`.
 - Only best-effort side effects (audit logs, analytics) may swallow errors.
 - A schema change updates validators, client types, seeds, admin forms, search fields and caches together.
-- Every schema change and seed goes through the migration tool. DDL that hangs in a transaction gets its own migration.
+- Every schema change and seed goes through the migration tool. Never hand-edit a live database or the migrations table. DDL that hangs in a transaction gets its own migration.
 
 ## Logging
 

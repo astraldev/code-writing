@@ -22,15 +22,15 @@ The diff is what the user has to read and trust. Every unrequested line hides th
 - Adjust a working component. A rewrite silently drops behaviour, and so does a careless cleanup: both keep every existing feature.
 - Leave out any constant, type, validation or option nothing reads or no observed failure needs. Expensive or optional behaviour is opt-in.
 - No debug buttons, sample data, stubs, or docs for unfinished features. Gate unfinished UI on a flag or leave it out, never behind a literal `false`. No timers faking async work outside a scoped prototype.
-- Remove your own logs, probes, failed fixes and scratch pages. A revert covers every file the change touched.
-- Delete what the change makes dead: files, props, options, ids, icons, branches, exports, registrations, doc references, empty folders. Before calling a UI state dead, check for an async window where it still shows. In a fork, leave upstream files alone.
+- Remove your own logs, probes and failed fixes. Delete scratch and comparison pages once the user has decided, and keep any reusable component they produced. A revert covers every file the change touched.
+- Delete what the change makes dead: files, props, options, ids, icons, branches, exports, registrations, doc references, empty folders. Before calling a UI state dead, check for an async window where it still shows. In a fork, change only the upstream files you must, so merges stay clean.
 - Unreleased code has no users, so break it cleanly with no redirect, alias or shim. A published API breaks only in a major version.
 
 ## Design first
 
 A wrong shape is cheap to change in a message and expensive once built.
 
-- Post a new data model, module or cross-layer design step by step (the record, the type, the class API, what the UI reads) and wait for direction. Trivial changes skip this.
+- Post a new data model, module or cross-layer design step by step (the record, the type, the class API, what the UI reads) and wait for direction. With no user to ask, take the simplest shape and say so in the hand-back. Trivial changes skip this.
 - Say what the next likely requirement would cost.
 - Per-item metadata with two known kinds goes in one `ext` field typed from a registry, so a new kind is one entry. One kind stays a plain field.
 
@@ -41,8 +41,8 @@ A parallel implementation starts simpler, then drifts and misses the edge cases 
 - Look in order: the platform, installed libraries, the whole repo (`public/` too), then the registry. Prefer permissive licences and unjs (`citty`, `pathe`, `ufo`, `defu`, `consola`). A package that covers most of the job is enough: configure it and write the bindings.
 - Follow the closest existing feature in structure, naming, response shape, loading and error styling. Sibling kinds of one concept share an interface.
 - When a library option covers a helper, use the option and delete the helper.
-- Small repeated data stays inline. A helper or constant with one caller lives in that caller, unless it will be reused or is plainly general-purpose, and then it is a typed utility from the start.
-- Never wrap a literal: write `"/scripts/monitor.js"` where it is used. A name earns its place when it says what the expression cannot (`clamp(value, min, max)`).
+- Small repeated data stays inline. Extract it when it is large or every copy must change together. A helper or constant with one caller lives in that caller, unless it will be reused or is plainly general-purpose, and then it is a typed utility from the start.
+- Do not wrap a one-use literal: write `"/scripts/monitor.js"` where it is used. Config values and shared storage keys are exempt. A name earns its place when it says what the expression cannot (`clamp(value, min, max)`).
 - No speculative locks, caches, counters, registries or heuristics. One `isLoading` boolean beats a counter, and three known keys are a literal, not a `reduce`. A generator harder to read than the lines it replaces is not worth it. If a change needs a long explanation, cut it down.
 - Solve the general case once a second kind is known: a keyed list, not another branch. When features would each copy a function, write one typed helper they configure.
 - Prefer a deterministic check through a public API to a private notification, a flaky index or framework internals, which break in minor releases.
@@ -75,7 +75,7 @@ A name is read far more often than it is written, mostly at a call site with the
 - Pairs are symmetrical (`on`/`off`). Finished events are past tense with no prefix (`selected`), requests are commands (`refresh`), hooks say when they run (`onBeforePaint`). `build` is for assembling a model from many parts.
 - Semantic tokens (`--color-danger`) over scale steps (`--red-9`).
 - Do not alias a value to rename it. Read user-configurable names from config.
-- Rename in its own change, not a bug fix. Renaming an export renames its file and updates every reference. Fix misspellings when seen, repo-wide.
+- Rename in its own change, not a bug fix. Renaming an export renames its file and updates every reference. Fix a misspelled filename when seen, and a misspelled shared token repo-wide in its own change.
 - In libraries: siblings share a prefix (`useLibTimeline`, `useLibLayout`), options read at the call site (`enterAnimation`, not `preset` or `onData`), wrapped names are kept when they map one to one (`x`, not `translateX`), helpers are named for your concept (`Link`, not `ButtonLink`), and user attributes stay distinct from `data-lib-*` markers.
 - CLI commands are verb and noun (`check env-files`), clear of system tool names.
 
@@ -90,7 +90,7 @@ The reader should go top to bottom once, without holding state or jumping. Short
 - An options object for three or more parameters, or when the second is a setting, so call sites read by name. Describe fields and default the optional ones.
 - Do not destructure in parameters, or only to save characters: take the object and read its fields.
 - One table per entity (`{ key, label, limit }` rows), not parallel maps, which drift. Replace per-case lists with a typed list, glob or pattern. Merge layered options in one pass, with `??` on flat keys in a library and the installed merge utility in an app.
-- URLs, timeouts, limits and ports go in config. A one-use duration stays inline. Constants for one thing form one documented object (`const PROBE = { footHeight: 0.03 }`, not `FOOT_HEIGHT`).
+- URLs, timeouts, intervals, limits and ports go in config. An animation duration or offset used once stays inline. Constants for one thing form one documented object (`const PROBE = { footHeight: 0.03 }`, not `FOOT_HEIGHT`).
 - Derive numbers from inputs (`totalDuration / slotDuration`, an element's bounds). Otherwise name them or say where they came from. A lookup table of per-view counts is a magic number too.
 - Match explicit lists, not heuristics or position: `[a, b].includes(x)` for two or three literals, a `Set` for a named group. Security checks always use an allowlist, since a blocklist lets the unknown through.
 - A class when helpers keep passing the same state, or a module adapts an outside package. No mixing of class and function styles in a file.
@@ -135,7 +135,7 @@ A comment is not checked by anything, so it goes stale and then misleads. It ear
 - No section banners (`// 1. Refs`, `<!-- Header -->`), restatements or design debates (use an ADR or the PR). Region markers in a long file, and a marker on an unusual block such as translations, are fine.
 - Leave the user's comments. One they ask for is one plain line in their terms. A comment suggested by a reviewer is a draft. When they flag one, check every comment you added.
 - Config files get the minimum. An approved file gets none for a simple fix. A dependency patch gets two lines: why, and what is lost. C and Objective-C use the codebase's block form, without `Returns:` boilerplate.
-- Public API is the exception, because hover docs are how callers read it. Every exported option, prop, type field and composable has JSDoc, with `@default` where there is one. Describe what the caller observes: creation and disposal, then updates. Link the paper above an algorithm, and name what a deliberate reimplementation matches. Private helpers get none.
+- Public API is the exception, because hover docs are how callers read it. Every exported option, prop, type field and composable has JSDoc, with `@default` where there is one. Describe what the caller observes: creation and disposal, then updates. Link the paper above an algorithm, and name what a deliberate reimplementation matches. Do not copy it onto private helpers, though option fields and error codes still get a line each.
 
 ## Finding a cause
 

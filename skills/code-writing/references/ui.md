@@ -15,7 +15,7 @@ The browser's own controls bring keyboard support, focus, layering and every eng
 - Follow the OS in desktop ports: native paths, shortcuts (`Cmd+,` on macOS) and font sizes. Web key hints name the visitor's keys.
 - Read the project's browser floor. Check support in MDN compat data, release notes or caniuse, plus a grep of the repo.
 - Test a workaround in every supported engine, and name the engine it targets in the code.
-- No vendor-only CSS and no experimental feature in production. New CSS has a fallback for the floor. Do not change a shared default for one user's setup.
+- Use standard CSS, or every vendor prefix where no standard exists. Never rely on a feature only one engine has, or ship an experimental one. New CSS has a fallback for the floor. Do not change a shared default for one user's setup.
 
 ## When to make a component
 
@@ -119,7 +119,7 @@ The screen should never claim something the server has not done, leave the user 
 - Every input has a label and description. Build validation and formatting into the field.
 - Render the skeleton at once: the content's core shape, one shared shimmer.
 - A control that starts a request shows it and is disabled, and no global cursor rule overrides its wait cursor. Loading text keeps the idle layout.
-- Bound every polling state by a fixed number of checks, so the page never hangs on a spinner.
+- Bound every loading or polling state (fixed checks at a fixed interval, then stop), so the page never hangs on a spinner.
 - Keep content on screen until the server replies. Mutate optimistically inside the rendering component, mark the item pending, leave the source state alone.
 - Clear a bulk selection when its items leave the view, and act on exactly the visible selected set.
 - When the client re-filters server results, match every field the server matched, or a real result looks empty.
@@ -173,7 +173,7 @@ People who know the library should be able to use the wrapper without learning a
 
 - Mirror its options, defaults, behaviour and value types (a CSS easing string). No invented flags.
 - Re-export what callers need, so they never import the library. A documented workaround means the wrapper is unfinished.
-- Use the current major's API. Read public properties, never internal `data-*`, which change without notice, and take bounds from the library.
+- Use the current major's API, and update an instance through it (`refresh()`) instead of recreating it. Read public properties, never internal `data-*`, which change without notice, and take bounds from the library.
 - Use extension points before patching. A patch is minimal, version-pinned, tested and documented.
 - Keys, containers and other policy are the caller's.
 

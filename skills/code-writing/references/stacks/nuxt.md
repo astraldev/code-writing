@@ -10,7 +10,7 @@
 - Animate on client navigation only. No global listener changes attributes of server-rendered elements.
 - State read during SSR goes in a cookie, not `localStorage`. A client-only latch is a plain variable, not `useState`, which serialises into the payload.
 - Server and client versions of one behaviour change together.
-- `<noscript>` fallbacks go once in `nuxt.config.ts`. Inlined scripts need no `useHead`. Other third-party scripts load with `requestIdleCallback`.
+- `<noscript>` fallbacks go once in `nuxt.config.ts`. Inlined scripts need no `useHead`. Non-critical third-party scripts load with `requestIdleCallback`.
 
 ## Data
 

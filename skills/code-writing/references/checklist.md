@@ -19,7 +19,7 @@ ADDED() {
     awk -v f="$f" '{ print f ":" NR ": " $0 }' "$f"
   done
 }
-CODE=$(ADDED '*.ts' '*.tsx' '*.js' '*.mjs' '*.mts' '*.vue' '*.astro' '*.svelte' '*.css' '*.scss')
+CODE=$(ADDED '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.mts' '*.vue' '*.astro' '*.svelte' '*.css' '*.scss')
 FILES=$(git diff --name-only --diff-filter=d "$BASE"; git ls-files -o --exclude-standard)
 hits() { echo "## $1"; grep -E "$2" <<< "$CODE"; }
 

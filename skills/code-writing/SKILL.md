@@ -10,7 +10,7 @@ Write the smallest correct change, on facts you checked, using what the platform
 ## What everything else follows from
 
 1. **Facts before code.** A guess compiles and fails later. Read the file, its callers and the installed library first.
-2. **The diff is what gets reviewed.** Change only what was asked, delete what the change makes dead, and never put back what the user deleted. A simplification removes more than it adds.
+2. **The diff is what gets reviewed.** Change only what was asked, delete what the change makes dead, and never put back what the user deleted: check `git diff` for their edits before each follow-up. A simplification removes more than it adds.
 3. **Fix the cause, where it is.** A workaround in one consumer leaves every other caller broken. Then fix the siblings with the same bug or pattern, and apply each user correction everywhere. "Only this one" from the user narrows the task: name the siblings you skipped.
 4. **Reuse before building, inline before extracting.** Platform, installed libraries, the repo, then a package. A helper or constant has to earn the hop it adds. When you do add one, convert every existing use.
 5. **Let the code speak.** Names, types and structure carry the meaning, with no `any`, casts, suppressions or comments that repeat the code. Views stay declarative: conditional logic, computed objects and multi-line handlers go above the template or `return`, unless a stack file allows them inline.
@@ -34,7 +34,7 @@ Read `code.md` for any code change, then only the rows that apply. A scope at th
 | Reviewing a diff, or a second look at a large one | [`review.md`](./references/review.md) |
 | Before handing back any diff | [`checklist.md`](./references/checklist.md) |
 
-A project's own `AGENTS.md`, `CLAUDE.md`, `.agents/` and lint config outrank this skill. A repo with no rules follows the main project's. Name any conflict in the hand-back. Permission (asking, running commands, commits, delegating) lives in `dotfiles` `.agents/rules/`. If that is missing, ask before running commands the project does not already allow. Prose follows the `writing` skill.
+A project's own `AGENTS.md`, `CLAUDE.md`, `.agents/` and lint config outrank this skill. A repo with no rules follows the main project's. Name any conflict in the hand-back. Permission (asking, running commands, commits, releases, delegating) lives in `dotfiles` `.agents/rules/`. If that is missing, ask before running commands the project does not already allow. Prose follows the `writing` skill.
 
 ## Hand back
 

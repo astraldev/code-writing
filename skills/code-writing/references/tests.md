@@ -1,6 +1,6 @@
 # Tests
 
-When tests may run is in `dotfiles` `.agents/rules/testing.md`.
+When tests may run is in `dotfiles` `.agents/rules/working-agreement.md`. General test rules are in `testing.md` beside it.
 
 ## What earns a test
 

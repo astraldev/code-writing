@@ -71,6 +71,6 @@ What runs locally and in CI should be the same command, so a red build can be re
 
 Anyone should be able to tell what is live and what changed to get there.
 
-- Use the project's release script (`changelogen`). Never hand-edit the version or `CHANGELOG.md`, which is technical, generated from commits, with a compare link per release.
+- Release or deploy only when the user asks. Use the project's release script (`changelogen`). Never hand-edit the version or `CHANGELOG.md`, which is technical, generated from commits, with a compare link per release.
 - Every deploy has its own version, shown in the app. Raise the patch, unless the user names a number, in the last commit before the push. Docs, test and CI changes need none.
 - Deploy when the version differs from the live one, not from the last push: a cancelled run would lose its release.
