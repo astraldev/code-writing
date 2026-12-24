@@ -25,6 +25,12 @@ Adds to the core rules in `SKILL.md`.
 - Keep expensive or optional behaviour opt-in.
 - Break unreleased code cleanly, with no redirect, alias or shim. A published API changes only in a major version.
 - Solve the general case. When a second kind is known, use a keyed list or map, not another branch. When features would each copy a function, write one typed helper they configure.
+- Per-item metadata with two known kinds (alternatives and a reason on a token) goes in one `ext` field typed from a registry. A new kind is then one entry, not edits to the schema, types, build and loader. One kind stays a plain field.
+
+## Design first
+
+- Post a new data model, module or cross-layer design step by step (the record, the type, the class API, what the UI reads) and wait for direction. Trivial changes skip this.
+- Say what the next likely requirement would cost, so a shape that does not extend is caught before it is built.
 
 ## Reuse before building
 
