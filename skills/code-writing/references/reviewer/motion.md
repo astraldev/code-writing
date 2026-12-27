@@ -1,23 +1,6 @@
-# Motion
+# Motion: for the reviewer
 
-Motion explains a change on the screen. Without a change to explain, there is none.
-
-Write down the answers that decide something.
-
-## Whether to animate
-
-1. **When it enters, does it push other things around?** Then animate the space it takes, so nothing jumps.
-2. **When it leaves, do the things around it shift at once?** Then animate them into their new place.
-3. **If neither happens, what is the motion for?** Without an answer, leave it out.
-
-## How to build it
-
-1. **Will there be many of these, or a sequence?** One change between two states is a CSS transition. When CSS would get hard to maintain, use the animation library the project has.
-2. **How does it leave?** The way it came. What came in smoothly goes out smoothly, also when it is closed halfway through opening. The project's tone decides the rest.
-
-## For the reviewer
-
-The writer may skip this. Check the diff against each line that applies:
+Check the diff against each line that applies.
 
 - **layout thrashing, reflow:** Batch layout reads before writes, since mixing them forces a reflow per element.
 - **scroll and drag reads:** On scroll and drag, prefer `offsetWidth` and `scrollTop` to `getBoundingClientRect()`.

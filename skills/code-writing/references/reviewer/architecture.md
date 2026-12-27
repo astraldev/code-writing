@@ -1,37 +1,8 @@
-# Architecture
+# Architecture: for the reviewer
 
-The shape to aim for: a small core that knows nothing of who uses it, a contract at its edge, features that plug into the contract, and thin entry points that connect them.
+Check the diff against each line that applies.
 
-Write down the answers that decide something.
-
-## The path
-
-1. **What path does it follow, in one line, and does every case take it?** Such as "feature, request, saved copy, network, save". A case with its own route is a second design.
-2. **What does each part know, and is that only its own job?** A function that fetches an article does not know how articles are saved.
-3. **Which way do the imports point?** Utilities, then core, then features, then entry points. The core never names a feature.
-
-## The owner
-
-1. **Who owns this value, rule or resource?** One place. The others ask it, and never keep a copy or inherit it.
-2. **How do the others reach it?** Through what the owner offers. If they cannot, that is what is missing.
-
-## The next feature
-
-1. **When it arrives, do I add a file or edit the core?** A `switch` that grows with every page means the page should pass that part in.
-2. **What is the smallest change to the core that makes every caller shorter?** Compare it with a fix in one caller, and count the lines of both.
-3. **Does it bring in something from outside?** Then it has an interface, and everything else sees only that.
-
-## When what is there is bad
-
-1. **Is this fix trivial?** Then fix it and carry on with the code as it is.
-2. **Is it the user's own project, without many users yet?** Propose a redesign.
-3. **Is it someone else's, or do many people depend on it?** Carry on with the way it is.
-
-## For the reviewer
-
-The writer may skip this. Check the diff against each line that applies.
-
-### Boundaries and layers
+## Boundaries and layers
 
 - **objective layer splits:** Split modules into the fewest buckets defined by a real runtime or domain constraint, not speculative taxonomies.
 - **dependency direction, imports:** Dependencies go one way: standalone utilities import nothing upward, core knows nothing of features or UI, storage/clients know nothing of the app, and unrelated domains never share types.
@@ -58,7 +29,7 @@ The writer may skip this. Check the diff against each line that applies.
 - **packages, workspace, monorepo:** One package with subpath exports before a workspace.
 - **config groups:** Add a config group only when it changes behavior.
 
-### Ownership and single source of truth
+## Ownership and single source of truth
 
 - **single owner, duplication:** One source of truth per value, condition, resource (cache, storage, queue), domain state, and fix. Never split one concern across two writers or stores.
 - **editing every caller:** If one change touches every caller, fix who owns the value first.
@@ -73,7 +44,7 @@ The writer may skip this. Check the diff against each line that applies.
 - **coordinate connected records:** Update an entity's registry, ordering, and cross-links together so nothing stays orphaned.
 - **preference vs active context:** Never overload one global preference with the active route's resource identity; split them and handle mismatches explicitly.
 
-### Core, reuse, and abstraction
+## Core, reuse, and abstraction
 
 - **low-level minimal primitives:** Expose the smallest composable primitives and keep heavy internal structures private so callers pay no unnecessary overhead.
 - **responsibility over usage:** Keep or cut code by whether it belongs to the module's job, not merely whether current callers invoke it.
@@ -84,7 +55,7 @@ The writer may skip this. Check the diff against each line that applies.
 - **brittle input pipelines:** If a feature needs a brittle custom pipeline to force external inputs to fit, drop the feature.
 - **no universalized one-offs:** Scope incident-driven workarounds to their exact cause; never promote one case into a global rule.
 
-### Data flow, state, and invariants
+## Data flow, state, and invariants
 
 - **explicit flat flow:** Write resolution and priority order as explicit, labeled steps in the owning module, not `spread + reverse` chains or unlabeled loops.
 - **whole-object replace:** In override or provider layers, merge top-level slots only and replace nested objects wholesale; no deep merges.
@@ -100,7 +71,7 @@ The writer may skip this. Check the diff against each line that applies.
 - **configurable identifiers, output buffers:** Parameterize consumer-visible injected names via one option; accept reusable caller-owned output objects on per-frame paths.
 - **bundle assets, reject flaky deps:** Bundle mandatory runtime assets (fail loudly if missing), and keep unreliable external services or datasets out of core paths.
 
-### Evolution and external boundaries
+## Evolution and external boundaries
 
 - **clean-break redesign:** A redesign starts clean: no compatibility shims, legacy names, or broken looks kept.
 - **delete replaced workarounds:** When replacing a slow or broken path, delete every workaround layered around the old one in the same change.
@@ -110,7 +81,7 @@ The writer may skip this. Check the diff against each line that applies.
 - **contract test first:** For swappable dependencies, define the narrow interface and write its shared behavioral contract test before adding providers.
 - **host-scoped config:** Prefer host-scoped runtime/app config for SSR and multi-layer safety; limit global setup singletons to standalone targets lacking them.
 
-### Design and enforcement
+## Design and enforcement
 
 - **evaluate internally, not by peers:** Judge architecture by DX, UX, maintenance, coupling, structure, imports, bundle size, and interop — never "other libraries do it."
 - **enforce mechanically:** Move recurring rules and invariants into compile-time transforms, linters, schemas, or hooks instead of relying on memory.
@@ -118,7 +89,7 @@ The writer may skip this. Check the diff against each line that applies.
 - **litmus-test specs:** Validate system specs by having an independent implementer build one real consumer from the docs alone.
 - **metadata, `ext` field, registry:** Two or more known per-item metadata kinds share one `ext` field typed from a registry; one kind stays a plain field.
 
-### Smell -> refactor
+## Smell -> refactor
 
 | Smell | How to change it |
 | --- | --- |

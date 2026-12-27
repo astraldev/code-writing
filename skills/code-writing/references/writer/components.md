@@ -20,6 +20,11 @@ Write down the answers that decide something. An answer you cannot give means th
 4. **Is a page copying its styles, or overriding it by force?** Then an opening is missing. Add it here, for everyone.
 5. **Who else does this change reach?** A bug is fixed in the component. A changed contract updates every caller in the same change.
 
+## Wrap a library
+
+1. **Does someone who knows the library already know this?** Keep its names, defaults, value types and behaviour. An option it does not have needs a reason.
+2. **What will callers still need from it?** Re-export that, so they do not have to import the library themselves.
+
 ## Reach it from a test
 
 1. **Which points must stay when the markup changes?** Name each control and each thing a person reads (`data-action`, `data-view`, or the project's own). They are part of the component's contract: rename one as you would an event.
@@ -36,25 +41,3 @@ Write down the answers that decide something. An answer you cannot give means th
 
 1. **Who asks for it to open?** The consumer asks. The dialog does not decide by itself.
 2. **Could two want the screen at once?** Then one manager holds their priorities, and each asks it for permission: `dialogs.request(id)`. A low-priority dialog does not open while another is open, and its consumer asks again later. A high-priority one opens on top. Two of high priority should not meet. The project decides which is which, and an app with one dialog needs no manager.
-
-## For the reviewer
-
-The writer may skip this. Check the diff against each line that applies:
-
-- **config-driven sections:** Sections that look different get their own components, not one component with a field for every case. Uniform rows from data are fine.
-- **core primitives, imports:** A block may be built from a smaller one, as a dialog is from a button. Blocks of the same size do not import each other for a shared value: redefine it.
-- **framework targets, web components:** Every framework target exposes the same props and events.
-- **matching neighbours:** Match neighbours in padding, radius, colour, icons and tags.
-- **wrapper elements:** No wrapper elements without style or semantics.
-- **icons, icon maps:** Render icons through the project's icon component. Which icon an item has comes from its data, not from a map keyed by display text.
-- **boolean props:** Start with a boolean, named for what it affects (`defer-icons`, not `loading="lazy"`). One concept per prop, and it never implies another.
-- **opt-in behaviour, inferred flags:** Behaviour is opt-in and never inferred from another flag.
-- **paired options, sibling options:** Group paired options into one object. Siblings accept the same options.
-- **prop types, default props:** Type a prop to its exact shape. Defaults work without repeating them.
-- **layout props, sizing, theming, fade:** Size, position and masks are the caller's classes, not props. Theming stays inside.
-- **layout slots, sticky:** Use an existing layout slot before a sticky wrapper.
-- **static copy:** Static copy lives in the component.
-- **`*Class`, `part`:** Outside Tailwind, a region has a stable class or `part` plus custom properties. A block used once inside the component is exempt.
-- **default parts, handles:** A default part (handle, icon) can be restyled, replaced or turned off.
-- **list keys, dates, catalogue:** Key lists and client catalogues by stable id, since a rename must not remount the item. Sort dated lists by date.
-- **timers, sequences, `sleep`:** Sequences use cancellable timers, not `sleep()`, so pause, reset and unmount stop cleanly. In a timeline API, an omitted offset means "after the previous step".

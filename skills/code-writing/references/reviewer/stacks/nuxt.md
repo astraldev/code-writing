@@ -1,30 +1,6 @@
-# Nuxt
+# Nuxt: for the reviewer
 
-Write down the answers that decide something. [`vue.md`](./vue.md) applies too.
-
-## When a page is built
-
-1. **Has the user said?** They pick this for each project. If they have not, ask, and suggest building every page ahead of time: it costs the least to serve.
-2. **Does the data change between visits?** If it hardly does, build ahead. Name what changes when you suggest anything else.
-
-## Data
-
-1. **Which page needs this data?** Fetch it there, with `useFetch` or `useAsyncData` in the page.
-2. **Does it have to pass through a store, or take several steps?** Then a composable does it. See [`state.md`](../state.md).
-3. **Should the page wait for it, or open first and show that it is loading?** That is the user's decision. Ask.
-
-## Imports
-
-1. **Is this an app?** Let Nuxt import Vue's functions, composables and components, unless the project already writes them by hand.
-2. **Is this a module others install?** Import everything explicitly: auto-import does not reach inside `node_modules`.
-
-## Running in the browser
-
-1. **What kind of project is this?** In a server-rendered app, `useMounted()` around code that already works on the server hides the real fault. A module that cannot know where it runs, and an app that lives in the browser, do need it.
-
-## For the reviewer
-
-The writer may skip this. Check the diff against each line that applies:
+Check the diff against each line that applies.
 
 - **`<ClientOnly>`:** Fix the server path instead of wrapping in `<ClientOnly>`, which hides the SSR bug.
 - **`useState`, `onMounted`:** Seed shared state and randomness with `useState`, not `onMounted`.

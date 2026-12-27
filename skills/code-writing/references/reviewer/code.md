@@ -1,64 +1,8 @@
-# Writing code
+# Writing code: for the reviewer
 
-Write the smallest correct change, on facts you checked. Write down the answers that decide something.
+Check the diff against each line that applies.
 
-## Any change
-
-1. **What was asked, in the user's words?** Every line in the diff serves that. The rest goes in the hand-back, as a suggestion.
-2. **What did I read that proves this will work?** Name the file, type or library source. "It should" is a guess.
-3. **What is already here that can do this?** Start with what the project and its installed packages provide. Use it, or extend it for everyone.
-4. **If this turns out wrong, how many places change?** The answer is one. If it is more, the decision has no owner yet.
-5. **What does this make dead?** Delete it in the same change.
-6. **Is there a mess beside it?** Leave it, and mention it in the hand-back.
-
-## Utility
-
-1. **Why am I creating it?** For one short use the app will not need again, write it inline.
-2. **Can I say its job without naming who uses it?** If not, it belongs to that feature. If I need "and", it is two utilities.
-3. **Does the platform or an installed package do this properly?** Prefer the line that says what it does: `uniq(words)`, not `[...new Set(words)]`.
-4. **Will the same thing be needed with another value?** Then the value is an argument: `days(7)` and `days(1)`, not `WEEK` in one file and `DAY` in the next.
-5. **What does the caller decide?** The utility does the job, and the caller says how it behaves, without editing it.
-6. **Is this the third copy?** Share it then. Share on the second when a mistake in it would have to be fixed in both.
-7. **Is the idea complete?** What pauses can resume, and what saves can remove, even before anyone calls it.
-
-## Function
-
-1. **What must the caller say, and what has a good default?** The call names the work, then one options object holds the rules: `defineCachedEventHandler(handler, { maxAge: 60 })`.
-2. **Can a reader follow the call without opening the definition?** A factory that returns a function hides the path. Use one only when the caller gains more than it hides.
-3. **Why does it need another parameter?** `fn(subject, other, options)` is the most, maths aside. Beyond that, it does two jobs.
-4. **Do all branches take the same steps?** Such as check, convert, store, apply. Put the difference in data, not in a copy of the function.
-5. **Do these functions all serve one feature?** Then they are a class. In client code, plain functions or a factory, so unused parts are dropped.
-
-## Types
-
-1. **What does this type promise, and who checks it?** A cast keeps the promise and removes the check.
-2. **Can a wrong call compile?** Make it a type error where that is cheap.
-3. **Where does the value come from?** From outside, parse it at the edge once. From inside, let it be inferred.
-
-## Errors
-
-1. **Who needed this?** They handle its failure: a component that asked for data handles the data not coming. The fetcher only throws.
-2. **What does the person see, and what does the developer see?** A quiet fallback answers neither.
-3. **Does anything depend on it having worked?** If not, the error is irrelevant and may be swallowed. If something does, it may not.
-4. **Is this an answer or an outage?** "Not found" is final. "Could not ask" can be retried or served from what is saved.
-
-## Comments
-
-1. **What does it say that a better name could not?** Without an answer, delete it.
-2. **Is this a public library?** Then its API has JSDoc. In an app, only what is not trivial does.
-3. **Will it still be true after the next edit?** It gives the reason for this code, not a description of its callers.
-
-## A bug
-
-1. **Have I seen it happen?** Reproduce it, then follow the path that really runs.
-2. **Where does it start?** Fix it there, not where it shows, and look for the same mistake in its siblings.
-3. **Is the fix trivial?** Then make it, and explain it after. If it changes how things are built, explain the cause, say what you would do, and wait.
-
-## For the reviewer
-
-The writer may skip this. Check the diff against each line that applies.
-
-### Before writing: get the facts
+## Before writing: get the facts
 
 Most wrong code comes from a guess that looked right: a property that does not exist, an option the library ignores without an error, a helper that was already there. Reading costs minutes, and a guess costs a review round.
 
@@ -73,7 +17,7 @@ Most wrong code comes from a guess that looked right: a property that does not e
 - **shared changes, consumers, callers:** Before changing a data model, shared component, helper, asset, cookie or request client, list every consumer (admin screens, validators and seeds too), what each passes, and the state it starts in. Similar names are not the same asset.
 - **mismatched inputs:** Report inputs that should match and do not (light and dark assets with different ratios). Do not wrap the gap.
 
-### How much to change
+## How much to change
 
 The diff is what the user has to read and trust. Every unrequested line hides the real change, and may undo something they chose on purpose.
 
@@ -94,7 +38,7 @@ The diff is what the user has to read and trust. Every unrequested line hides th
 - **unreleased code, redirects, shims, compatibility:** Unreleased code has no users, so break it cleanly with no redirect, alias or shim.
 - **breaking changes, published API:** A published API breaks only in a major version.
 
-### Reuse or build
+## Reuse or build
 
 A parallel implementation starts simpler, then drifts and misses the edge cases the original already handles. An abstraction has the opposite cost: every reader pays to look through it, so it has to save more than that.
 
@@ -108,11 +52,11 @@ A parallel implementation starts simpler, then drifts and misses the edge cases 
 - **loading flag, `reduce`:** One `isLoading` boolean beats a counter, and three known keys are a literal, not a `reduce`.
 - **generators, abstraction:** A generator harder to read than the lines it replaces is not worth it.
 - **long explanations:** If a change needs a long explanation, cut it down.
-- **second case, branches:** Solve the general case once a second kind is known: a keyed list, not another branch.
+- **second case, branches:** Solve the general case once a second kind is known: a keyed list, not another branch. Outside services are classes instead: see [`server.md`](./stacks/server.md).
 - **generic helpers:** When features would each copy a function, write one typed helper they configure.
 - **private APIs, framework internals:** Prefer a deterministic check through a public API to a private notification, a flaky index or framework internals, which break in minor releases.
 
-### Functions and flow
+## Functions and flow
 
 The reader should go top to bottom once, without holding state or jumping. Shorter is not the goal, and neither is more functions.
 
@@ -131,12 +75,12 @@ The reader should go top to bottom once, without holding state or jumping. Short
 - **single-purpose utilities, flags:** Utilities are single-purpose: add `omitProperties`, not an `omit` flag.
 - **exclusions:** Callers pass exclusions.
 - **destructuring:** Do not destructure in parameters, or only to save characters: take the object and read its fields.
-- **parallel maps, tables:** One table per entity (`{ key, label, limit }` rows), not parallel maps, which drift.
+- **parallel maps, tables:** One table per entity (`{ key, label, limit }` rows), not parallel maps, which drift. Outside services are classes instead: see [`server.md`](./stacks/server.md).
 - **per-case lists:** Replace per-case lists with a typed list, glob or pattern.
 - **merging options, defaults:** Merge layered options in one pass, with `??` on flat keys in a library and the installed merge utility in an app.
 - **config values, timeouts, URLs, limits:** URLs, timeouts, intervals, limits and ports go in config.
 - **animation durations:** An animation duration or offset used once stays inline.
-- **grouped constants:** Constants for one thing form one object (`const probeConfig = { footHeight: 0.03 }`, not `FOOT_HEIGHT`). See [`names.md`](./names.md).
+- **grouped constants:** Constants for one thing form one object (`const probeConfig = { footHeight: 0.03 }`, not `FOOT_HEIGHT`). See [`names.md`](../writer/names.md).
 - **magic numbers, thresholds:** Derive numbers from inputs (`totalDuration / slotDuration`, an element's bounds). Otherwise name them or say where they came from. A lookup table of per-view counts is a magic number too.
 - **matching, `includes`, `Set`:** Match explicit lists, not heuristics or position: `[a, b].includes(x)` for two or three literals, a `Set` for a named group.
 - **allowlist, blocklist, security:** Security checks always use an allowlist, since a blocklist lets the unknown through.
@@ -151,7 +95,7 @@ The reader should go top to bottom once, without holding state or jumping. Short
 - **storage keys, localStorage:** Storage keys shared by features go through one typed helper.
 - **standalone script, IIFE:** A standalone page script is an IIFE.
 
-### Types
+## Types
 
 A type is a promise the compiler checks for every caller. A cast or shim keeps the promise's look and removes the check, so the error surfaces later and further away.
 
@@ -185,7 +129,7 @@ A type is a promise the compiler checks for every caller. A cast or shim keeps t
 - **callback direction:** Callbacks receive the direction, or are `{ forward, backward }`.
 - **calls before mount, auto-start:** Queue calls made before mount if callers may call during setup, and defer auto-start to a microtask when builder calls are chained.
 
-### Failure
+## Failure
 
 A loud failure is found on the first run. A quiet fallback ships, looks fine, and is debugged by someone else.
 
@@ -208,7 +152,7 @@ A loud failure is found on the first run. A quiet fallback ships, looks fine, an
 - **development warnings:** In development, warn on silent traps (mutated options, null targets, per-frame rebuilds).
 - **logger, log level:** Use the project's logger, at error level in production and debug in development.
 
-### Comments
+## Comments
 
 A comment is not checked by anything, so it goes stale and then misleads. It earns its place only by saying what code cannot.
 
@@ -234,7 +178,7 @@ A comment is not checked by anything, so it goes stale and then misleads. It ear
 - **algorithms, references:** Link the paper above an algorithm, and name what a deliberate reimplementation matches.
 - **private JSDoc:** Do not copy it onto private helpers, though option fields and error codes still get a line each.
 
-### Finding a cause
+## Finding a cause
 
 A fix for an unproven cause usually hides the bug and leaves it for every other caller.
 
@@ -244,7 +188,7 @@ A fix for an unproven cause usually hides the bug and leaves it for every other 
 - **regressions:** For a regression, find the commit: a null check downstream hides it.
 - **ordering async work, timeouts:** Never order async work with a timeout: make the order hold by construction.
 
-### Proving it works
+## Proving it works
 
 Code that should work and code seen working are different claims. The user acts on the second.
 
@@ -262,7 +206,7 @@ Code that should work and code seen working are different claims. The user acts 
 - **UI thread, allocation, large folders:** No synchronous I/O on a UI thread, no per-frame allocation (accept an output object), no eager walk of huge folders.
 - **slow commands:** Save slow command output to a file and read the file.
 
-### Users and docs
+## Users and docs
 
 - **user mistakes, typos, matching:** People mistype. Accept a typo, any letter case or part of a name, go on with the best match, and say what was assumed (`Did you mean "checkout"?`).
 - **app updates, reload:** Never reload or update the app under the user. Offer it in a toast that waits for work in progress.

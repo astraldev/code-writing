@@ -11,8 +11,9 @@ developer's own projects. Prose rules stay in `writing`
 (`skills/writing/SKILL.md`).
 
 Most files are a short set of questions. The agent writing the code answers them
-and shows its design before it starts. Each file then ends with a "For the
-reviewer" part: exact rules that a second, stronger agent checks the diff against.
+and shows its design before it starts. A second, stronger agent then checks the diff
+against the exact rules at the same path in `references/reviewer/`, which the writer
+never opens.
 
 ## Layout
 
@@ -20,22 +21,24 @@ reviewer" part: exact rules that a second, stronger agent checks the diff agains
 skills/code-writing/
   SKILL.md                        core rules, routing, hand-back
   references/
-    code.md                       any code: scope, utilities, functions, types, errors, bugs
-    architecture.md               the path, the owner, the next feature
-    components.md                 when to make one, extending it, where it lives
-    state.md                      state, stores and composables
-    names.md                      names and constants
-    styles.md                     tokens, themes and space
-    forms.md                      errors, buttons, saving
-    motion.md                     when to animate, and how
-    dependencies.md               adding a package
-    tests.md                      control points, what to test, when to run
-    tooling.md                    preferred tools, scripts, hooks, CI, releases
-    ui.md                         native elements, loading, lists, images, accessibility
-    review.md                     findings, self-review, second review
-    checklist.md                  checks to run before hand-back
-    examples/                     short pieces of real code, one file per kind
-    stacks/                       Vue, Nuxt, React Native, servers, command-line tools
+    writer/                       questions the agent answers before and while it writes
+      code.md                     any code: scope, utilities, functions, types, errors, bugs
+      architecture.md             the path, the owner, the next feature
+      components.md               when to make one, extending it, wrapping a library
+      state.md                    state, stores and composables
+      names.md                    names and constants
+      styles.md                   tokens, themes and space
+      forms.md                    errors, buttons, saving
+      motion.md                   when to animate, and how
+      dependencies.md             adding a package
+      tests.md                    control points, what to test, when to run
+      tooling.md                  preferred tools, scripts, hooks, CI, releases
+      stacks/                     Vue, Nuxt, React Native, servers, command-line tools
+      examples/                   short pieces of real code, one file per kind
+    reviewer/                     the same tree, holding the exact rules to check a diff against
+      review.md                   how to review
+      checklist.md                what to check in every diff
+      ui.md                       native elements, loading, lists, images, accessibility
   scripts/
     check.mjs                     lists added lines that may break a rule
 ```

@@ -1,24 +1,6 @@
-# Dependencies
+# Dependencies: for the reviewer
 
-A package is code you ship and cannot fix.
-
-Write down the answers that decide something.
-
-## Before adding one
-
-1. **What do the platform and the installed packages already give?** Start there, transitive packages included, once they are declared.
-2. **What is the hard part it solves?** Install for a solved problem: markdown, time zones, schemas. A package is the default over writing your own.
-3. **Do I know who maintains it?** A well-kept one, such as those from unjs or the Vite tools, needs no question. For any other, ask the user. A release younger than two weeks, or code whose work you cannot see, is always asked about.
-4. **Where will this run?** Code that must run without an install step cannot import a package. Say so, and offer the way round it, such as a build step. That choice is the user's.
-5. **What does every visitor pay for it?** Load it where the feature opens, unless the first screen needs it.
-
-## Writing our own
-
-1. **Did the user ask for one?** Only they decide that. Until they have built it and say to switch, install.
-
-## For the reviewer
-
-The writer may skip this. Check the diff against each line that applies:
+Check the diff against each line that applies.
 
 - **package adapter, app:** In an app, put it behind your own interface in one adapter file, so it can be replaced, contract test first. Keep its names and types out of server code.
 - **heavy libraries, tree-shaking:** Avoid heavy or poorly tree-shaken libraries (`rxjs`, `ramda`, deep-equal helpers). When you use three functions, let the bundler inline them.
