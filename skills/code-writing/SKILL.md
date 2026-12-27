@@ -67,7 +67,7 @@ React Native and command-line tools have a file in [`stacks/`](./references/writ
 
 Before handing back, open each file you made and read it again, as if someone else wrote it. Does it have one job? Does each name do only what it says, with no `find` that also deletes? Is one job handled in two files? Fix those first.
 
-Then run `node <this skill>/scripts/check.mjs` from the project and judge every line it lists.
+Then run `node <this skill>/scripts/check.mjs` from the project and judge every line it lists. Run it without reading its source: the output explains itself.
 
 ## Reviewing
 
