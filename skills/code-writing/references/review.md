@@ -1,5 +1,12 @@
 # Review
 
+## Ask first
+
+1. **Do the writer's answers match the diff?** Check each one against a file and line.
+2. **What is here that nobody asked for?** List it all.
+3. **What did I run, and what do I only believe?** Say which is which.
+4. **Can lint, a type or the build catch this next time?** Then add it there, and drop the rule.
+
 ## What counts
 
 A finding is a real problem in correctness, runtime cost, types, duplication, scope, or a broken rule. Not findings:
@@ -17,6 +24,7 @@ Keep a project's workaround in that project. Do not make it a universal rule.
 A finding is a claim until checked, and a report is not a fix.
 
 - **confirmed findings:** Fix confirmed findings in place and re-verify. A list to approve costs the user a turn per obvious fix. Bring the user only decisions that are theirs, one at a time.
+- **fix the code, not the rule:** Never rewrite a rule or architecture doc to excuse a violation.
 - **"why does X do this?":** "Why does X do this?" about a rule break means fix it.
 - **checking a finding:** A finding is a claim, from you or a subagent. Check it against source, types and callers, or run the code. One that says callers break names those callers.
 - **disputed findings:** Settle a dispute with the line, the library source or a run. If the finding was right, fix it and name the commit.
@@ -29,6 +37,8 @@ A finding is a claim until checked, and a report is not a fix.
 The user's review is for decisions, not for mistakes you could have found. Before they first see it:
 
 - **checklist:** Run [`checklist.md`](./checklist.md), and check the project's `AGENTS.md`.
+- **full reads, no grep review:** Read changed files and callers in full against every applicable rule; never substitute grep skims.
+- **secondary regressions:** Re-check every review fix so patching one defect does not introduce another.
 - **why is this here:** Ask why every modifier, parameter, helper, name and comment is there. "Nearby code does it" is no answer.
 - **earlier corrections:** Re-apply every correction the user made this session.
 - **subagent output:** Check subagent output for files nobody asked for.
@@ -40,7 +50,9 @@ The user's review is for decisions, not for mistakes you could have found. Befor
 
 ## Second review
 
-Whoever wrote the code reads what they meant, not what is there. Get a fresh-context review for large features, ports, subtle bugs, concurrency, caching, native code, big merges, or anything that feels overbuilt. Give it the intent, the hard constraints, and a request for evidence per item. When agents read in bulk, use two models, because one reader skews the result.
+The reviewer is the stronger model. It opens the same question files as the writer, checks each written answer against a file and line, then goes through the "For the reviewer" part of each. It lists what the diff adds that nobody asked for. The session that gave the task decides what to fix.
+
+Whoever wrote the code reads what they meant, not what is there. Get a fresh-context review for large features, ports, subtle bugs, concurrency, caching, native code, big merges, or anything that feels overbuilt. Give it the intent, the hard constraints, and a request for evidence per item, without leading checklists that hide other bug classes. Audit compressed docs or rules for lost rationale, and have long audits write progress to a file. When agents read in bulk, use two models, because one reader skews the result.
 
 ## Someone else's diff
 

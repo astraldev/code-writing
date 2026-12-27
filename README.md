@@ -6,10 +6,13 @@ covers universal coding principles, naming, types, errors, comments, CSS and
 HTML, UI components, tests, dependencies, tooling, code review, and stack rules
 for Vue, Nuxt, React Native, HTTP servers, and command-line tools.
 
-The rules come from real corrections across coding sessions and personal
-engineering standards. Prose rules stay in `writing` (`skills/writing/SKILL.md`),
-and workflow rules for authorisation, when to run commands, ADR timing,
-commits, pushing, and delegation etiquette stay in `dotfiles` (`.agents/rules/`).
+The rules come from real corrections across coding sessions and from the
+developer's own projects. Prose rules stay in `writing`
+(`skills/writing/SKILL.md`).
+
+Most files are a short set of questions. The agent writing the code answers them
+and shows its design before it starts. Each file then ends with a "For the
+reviewer" part: exact rules that a second, stronger agent checks the diff against.
 
 ## Layout
 
@@ -17,18 +20,22 @@ commits, pushing, and delegation etiquette stay in `dotfiles` (`.agents/rules/`)
 skills/code-writing/
   SKILL.md                        core rules, routing, hand-back
   references/
-    code.md                       any code: facts, scope, reuse, names, types, errors, comments
-    ui.md                         CSS, HTML, components, motion, accessibility, wrappers
-    tests.md                      what earns a test, real over mocks, fixtures, suites
-    tooling.md                    packages, bundle size, scripts, linters, CI, releases
-    review.md                     review scope, fix-don't-report, self-review, second review
-    checklist.md                  grep and read checks to run before hand-back
-    stacks/
-      vue.md                      Vue SFCs, reactivity, templates, slots, composables
-      nuxt.md                     Nuxt SSR, config, runtime imports, prefetch, Nitro
-      react-native.md             React Native JSX, theming, safe areas, Expo Jest
-      server.md                   HTTP route handlers, envelopes, validation, guards, DB
-      cli.md                      command-line tools
+    code.md                       any code: scope, utilities, functions, types, errors, bugs
+    architecture.md               the path, the owner, the next feature
+    components.md                 when to make one, extending it, where it lives
+    state.md                      state, stores and composables
+    names.md                      names and constants
+    styles.md                     tokens, themes and space
+    forms.md                      errors, buttons, saving
+    motion.md                     when to animate, and how
+    dependencies.md               adding a package
+    tests.md                      control points, what to test, when to run
+    tooling.md                    preferred tools, scripts, hooks, CI, releases
+    ui.md                         native elements, loading, lists, images, accessibility
+    review.md                     findings, self-review, second review
+    checklist.md                  checks to run before hand-back
+    examples/                     short pieces of real code, one file per kind
+    stacks/                       Vue, Nuxt, React Native, servers, command-line tools
   scripts/
     check.mjs                     lists added lines that may break a rule
 ```
