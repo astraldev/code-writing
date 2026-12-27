@@ -3,9 +3,11 @@
 ## Ask first
 
 1. **Do the writer's answers match the diff?** Check each one against a file and line.
-2. **What is here that nobody asked for?** List it all.
-3. **What did I run, and what do I only believe?** Say which is which.
-4. **Can lint, a type or the build catch this next time?** Then add it there, and drop the rule.
+2. **Which lists of cases did this diff make longer?** A union, a `switch`, a `v-if`, a map by name. Say what the next case will cost, and what each caller could pass in.
+3. **If I break this line, does a test fail?** Try it on the lines that matter most.
+4. **What is here that nobody asked for?** List it all.
+5. **What did I run, and what do I only believe?** Say which is which.
+6. **Can lint, a type or the build catch this next time?** Then add it there, and drop the rule.
 
 ## What counts
 
@@ -50,7 +52,7 @@ The user's review is for decisions, not for mistakes you could have found. Befor
 
 ## Second review
 
-The reviewer is the stronger model. It opens the same question files as the writer, checks each written answer against a file and line, then goes through the "For the reviewer" part of each. It lists what the diff adds that nobody asked for. The session that gave the task decides what to fix.
+The reviewer is the stronger model. It opens the writer's question files for the parts the diff touches, checks each written answer against a file and line, then goes through the file at the same path in this folder. It lists what the diff adds that nobody asked for. The session that gave the task decides what to fix.
 
 Whoever wrote the code reads what they meant, not what is there. Get a fresh-context review for large features, ports, subtle bugs, concurrency, caching, native code, big merges, or anything that feels overbuilt. Give it the intent, the hard constraints, and a request for evidence per item, without leading checklists that hide other bug classes. Audit compressed docs or rules for lost rationale, and have long audits write progress to a file. When agents read in bulk, use two models, because one reader skews the result.
 

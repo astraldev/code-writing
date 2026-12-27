@@ -35,6 +35,9 @@ Write down the answers that decide something. An answer you cannot give means th
 
 ## Composable
 
-1. **What does it need from the component's life?** If nothing, it is a utility.
-2. **What happens when its input changes?** Say what is updated in place and what is rebuilt.
-3. **What does it clean up, and when?**
+1. **How many jobs does it do?** One. Running an animation, rebuilding it on change and reading the motion setting are three composables, and the bigger ones call the smaller.
+2. **Is the public one as small as it can be?** An option that only my own components need belongs in a second, internal composable.
+3. **Does it behave in two ways, depending on where it is used?** Give each way its own composable, and let the component pick one.
+4. **What does it need from the component's life?** If nothing, it is a utility.
+5. **What happens when its input changes?** Say what is updated in place and what is rebuilt.
+6. **What does it clean up, and when?**

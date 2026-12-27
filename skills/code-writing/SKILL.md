@@ -16,33 +16,38 @@ Write the smallest correct change, on facts you checked, using what the platform
 5. **Let the code speak.** Names, types and structure carry the meaning, with no `any`, casts, suppressions or comments that repeat the code. Views stay declarative: conditional logic, computed objects and multi-line handlers go above the template or `return`, unless a stack file allows them inline.
 6. **Fail loudly, prove it works.** No silent fallback, and no claim you did not check. Tests use real code, and only where a test earns its place.
 
+## Which reader you are
+
+`references/` holds two folders with the same tree.
+
+- **You write the code:** read only `references/writer/`. Never open, list or search `references/reviewer/`. It is a checklist for another agent, and it only fills your context.
+- **You review code:** read both. For each file the writer used, the exact rules are at the same path in `references/reviewer/`.
+
+If you do both in one session, finish the code first, then switch.
+
 ## Defend the design
 
 Before a feature, module, refactor or new file, open the question files for the parts you will touch, and read those in full. They are short.
 
 | You will touch | Open |
 | --- | --- |
-| Any code | [`code.md`](./references/code.md): "Any change", then your parts |
-| A new module, feature or refactor | [`architecture.md`](./references/architecture.md) |
-| Components, dialogs, props, slots | [`components.md`](./references/components.md) |
-| State, stores, composables, hooks | [`state.md`](./references/state.md) |
-| Names, constants | [`names.md`](./references/names.md) |
-| Styles, layout, themes | [`styles.md`](./references/styles.md) |
-| Forms | [`forms.md`](./references/forms.md) |
-| Motion | [`motion.md`](./references/motion.md) |
-| A package | [`dependencies.md`](./references/dependencies.md) |
-| Tests | [`tests.md`](./references/tests.md) |
-| Tools, scripts, lint, hooks, CI, releases | [`tooling.md`](./references/tooling.md) |
-| Vue | [`stacks/vue.md`](./references/stacks/vue.md) |
-| Nuxt | [`stacks/nuxt.md`](./references/stacks/nuxt.md) and `vue.md` |
-| Server routes, database | [`stacks/server.md`](./references/stacks/server.md) |
+| Any code | [`code.md`](./references/writer/code.md): "Any change", then your parts |
+| A new module, feature or refactor | [`architecture.md`](./references/writer/architecture.md) |
+| Any new file | [`architecture.md`](./references/writer/architecture.md): "The files" |
+| Components, dialogs, props, slots, a wrapper around a library | [`components.md`](./references/writer/components.md) |
+| State, stores, composables, hooks | [`state.md`](./references/writer/state.md) |
+| Names, constants | [`names.md`](./references/writer/names.md) |
+| Styles, layout, themes | [`styles.md`](./references/writer/styles.md) |
+| Forms | [`forms.md`](./references/writer/forms.md) |
+| Motion | [`motion.md`](./references/writer/motion.md) |
+| A package | [`dependencies.md`](./references/writer/dependencies.md) |
+| Tests | [`tests.md`](./references/writer/tests.md) |
+| Tools, scripts, lint, hooks, CI, releases | [`tooling.md`](./references/writer/tooling.md) |
+| Vue | [`stacks/vue.md`](./references/writer/stacks/vue.md) |
+| Nuxt | [`stacks/nuxt.md`](./references/writer/stacks/nuxt.md) and `vue.md` |
+| Server routes, database, any call to a service that is not ours | [`stacks/server.md`](./references/writer/stacks/server.md) |
 
-Each ends with a part for the reviewer. As the writer, leave it out:
-
-```bash
-sed '/^## For the reviewer/,$d' references/components.md   # the writer's part
-sed -n '/^## For the reviewer/,$p' references/components.md   # the reviewer's part
-```
+Open only the ones you touch.
 
 Read every question, but write only the answers that decide something, three to five lines in your plan. Always write these three:
 
@@ -54,25 +59,23 @@ Read every question, but write only the answers that decide something, three to 
 
 Put the final answers in the hand-back.
 
-## Look up a rule
+## While writing
 
-These hold exact rules: facts, choices and past mistakes. Do not read them through. Read the file for your stack, and search the others for each thing you are about to write.
+For the shape of a utility, store, composable, Vue component or server route, look at the closest one in the project. If there is none, open the one matching file in [`examples/`](./references/writer/examples/).
 
-| Topic | Search |
-| --- | --- |
-| Native elements, loading, lists, images, accessibility | [`ui.md`](./references/ui.md) |
-| React Native, command-line tools | [`stacks/`](./references/stacks/): read yours |
+React Native and command-line tools have a file in [`stacks/`](./references/writer/stacks/).
 
-Every rule is one line that starts with its keywords, and the reason it follows from opens its section:
+Before handing back, open each file you made and read it again, as if someone else wrote it. Does it have one job? Does each name do only what it says, with no `find` that also deletes? Is one job handled in two files? Fix those first.
+
+Then run `node <this skill>/scripts/check.mjs` from the project and judge every line it lists.
+
+## Reviewing
+
+You are the reviewer when you are asked to review a diff, or when another agent wrote it. Start at [`reviewer/review.md`](./references/reviewer/review.md) and [`reviewer/checklist.md`](./references/reviewer/checklist.md). For each part the diff touches, read the writer's file and the one at the same path in `reviewer/`. To find one rule, search it. Every rule is one line that starts with its keywords:
 
 ```bash
-grep -rniE '^- \*\*[^:]*(modal|cast)' references/    # by keyword, from this skill's folder
-grep -rniE '^## |^- .*timeout' references/code.md     # anywhere in a rule, with its section
+grep -rniE '^- \*\*[^:]*(modal|cast)' references/reviewer/
 ```
-
-A scope at the start of a rule ("In a library") limits it to that case.
-
-For the shape of a utility, store, composable, Vue component or server route, look at the one matching file in [`examples/`](./references/examples/), then at the closest one in the project, which wins. To review a diff, open [`review.md`](./references/review.md). Before handing back any diff, run [`checklist.md`](./references/checklist.md).
 
 A project's own `AGENTS.md`, `CLAUDE.md`, `.agents/` and lint config outrank this skill. A repo with no rules follows the main project's. Name any conflict in the hand-back. Ask before running commands the project does not already allow, and before a commit, a push or a release. Prose follows the `writing` skill.
 

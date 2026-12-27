@@ -15,6 +15,17 @@ const COMMENT_LINE = /^\s*(\/\/|\/\*|\*|<!--)/
 const NEW_NAME =
   /^\s*(?:export .*?(?:function|const|let|interface|type|class) |(?:async )?function )(\w+)/
 
+// The name of a function that promises only to look, however the function is written.
+const LOOKING_NAME = "(?<name>(?:find|get|read|is|has)[A-Z]\\w*)"
+const LOOKING_FUNCTIONS = [
+  new RegExp(`^(?<indent>\\s*)(?:export )?(?:default )?(?:async )?function ${LOOKING_NAME}\\b`),
+  new RegExp(`^(?<indent>\\s*)(?:export )?const ${LOOKING_NAME} = (?:async )?(?:\\(|\\w+ =>)`),
+  new RegExp(`^(?<indent>\\s*)(?:async )?${LOOKING_NAME}\\((?!.*=>\\s*\\{$).*\\{$`),
+]
+const CHANGING_CALL =
+  /([\w$]+)(?:[?!]?\.[\w$]+)*?[?!]?\.(?:set|add|delete|clear|push|pop|shift|unshift|splice|revert|remove|setItem|removeItem|setAttribute|removeAttribute)\(/
+const ASSIGNMENT = /^\s*([\w$]+)(?:\.[\w$]+|\[[^\]]*\])*(?:\+\+|--|\s*(?:[-+*/]|\?\?|\|\||&&)?=(?![=>]))/
+
 const LINE_CHECKS = [
   { name: "any", pattern: /[:<,|(]\s*any\b|\bas any\b|\bany\[\]/ },
   { name: "casts", pattern: /\bas [A-Za-z{([]/, allowed: ALLOWED_AS },
@@ -67,7 +78,12 @@ function findBase(requested) {
     }
   }
 
-  return git("rev-parse", "HEAD").trim()
+  try {
+    return git("rev-parse", "--verify", "HEAD").trim()
+  } catch {
+    // A repo with no commits yet: compare with nothing, so every file counts as new.
+    return git("hash-object", "-t", "tree", "/dev/null").trim()
+  }
 }
 
 function addedToTracked(base, file) {
@@ -121,6 +137,39 @@ function findDetachedComments(file) {
   })
 }
 
+function readBody(lines, start, indent) {
+  if (!/[({]$/.test(lines[start].text)) return [lines[start]]
+
+  const length = lines.slice(start).findIndex(({ text }) => {
+    return text.startsWith(`${indent}}`) && /^\s*\}[;,)]*$/.test(text)
+  })
+  return length === -1 ? [lines[start]] : lines.slice(start, start + length)
+}
+
+function findChange(body) {
+  const code = body.map(line => line.text).join("\n")
+  return body.find(({ text }) => {
+    if (COMMENT_LINE.test(text)) return false
+    const owner = (text.match(CHANGING_CALL) ?? text.match(ASSIGNMENT))?.[1]
+    // Filling a list the function made itself changes nothing outside it.
+    return owner && !new RegExp(`(?:const|let) (?:\\{[^}]*)?\\b${owner}\\b`).test(code)
+  })
+}
+
+function findBrokenPromises(file) {
+  const lines = allLines(file)
+  return lines.flatMap(({ text }, index) => {
+    const found = LOOKING_FUNCTIONS.map(pattern => text.match(pattern)).find(Boolean)
+    if (!found) return []
+
+    const { indent, name } = found.groups
+    const body = readBody(lines, index, indent)
+    const change = findChange(body)
+    const isNew = body.some(line => addedPlaces.has(`${file}:${line.number}`))
+    return change && isNew ? [`${name} (${file}:${index + 1})\n    changes: ${change.text.trim()}`] : []
+  })
+}
+
 process.chdir(git("rev-parse", "--show-toplevel").trim())
 
 const base = findBase(process.argv[2])
@@ -133,6 +182,8 @@ const codeFiles = [...changed, ...untracked].filter(file => {
 const added = codeFiles.flatMap(file => {
   return untracked.includes(file) ? allLines(file) : addedToTracked(base, file)
 })
+
+const addedPlaces = new Set(added.map(line => `${line.file}:${line.number}`))
 
 const results = LINE_CHECKS.map(check => {
   const hits = added.filter(line => matches(check, line.text)).map(format)
@@ -156,6 +207,11 @@ const newNames = added.flatMap(({ file, text }) => {
 results.push({
   name: "names: clear where they are called, without the definition",
   hits: [...new Set(newNames)],
+})
+
+results.push({
+  name: "find, get, read, is or has that also changes something: rename it or split it",
+  hits: codeFiles.flatMap(findBrokenPromises),
 })
 
 results.push({

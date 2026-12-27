@@ -1,36 +1,9 @@
-# HTTP server and data access
+# HTTP server and data access: for the reviewer
 
-Write down the answers that decide something.
-
-## Route
-
-1. **Can I see three parts: validation, logic, response?** That is the whole route.
-2. **Is the logic doing too many things?** Move it to a function above the handler. If there is a lot of it, or other routes need it, move it to a class for that feature.
-3. **Do its siblings look the same?** Read two or three. Same checks, same order, same response shape, with every key on both success and failure.
-4. **Who may call it, and where is that checked?** A prefix is protected in the same change as its first route. Read the middleware, never assume.
-
-## Input
-
-1. **What comes from outside, and is all of it parsed before the first write?** Body, query and params, with the project's schema library.
-2. **Which values must the caller not decide?** The owner, the price, the app version. The server sets those.
-
-## Outside sources
-
-1. **Does this data come from a service that is not ours?** Then it has an interface, even with one provider: a class implements it, and a cache is another class with the same interface around it.
-2. **What does the caller get when that service fails?** An error with a code, thrown. Never `{}`, and never cached.
-
-## Data
-
-1. **Which rule belongs to the data and not to the route?** A password is hashed by the user model, not by each route that saves one.
-2. **What does a write that matched nothing return?** Not found, not 200.
-3. **If it stops halfway, what is left behind?** Writes that belong together are one transaction.
-4. **Does anything depend on this side effect having worked?** Only one that nothing depends on, such as analytics, may swallow its error.
-
-## For the reviewer
-
-The writer may skip this. Check the diff against each line that applies:
+Check the diff against each line that applies.
 
 - **reading input:** Read input through the framework's accessors.
+- **outside services, table, switch:** Each service that is not ours is a class behind an interface that says what is done. A table or `switch` of addresses, keys and bodies is a finding.
 - **normalising errors:** Normalise an error before logging it.
 - **backend failures:** Forward a backend failure as it is: an invented error replaces the real one.
 - **health endpoints:** Health endpoints catch their own failures and return status data.
