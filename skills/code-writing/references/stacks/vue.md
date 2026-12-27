@@ -1,97 +1,97 @@
 # Vue
 
+Write down the answers that decide something. [`components.md`](../components.md) and [`state.md`](../state.md) hold the questions that are not about Vue.
+
+## First
+
+1. **How does this project already do it?** Its folders, styling, imports and file order win over everything here. The rest decides only what the project has not.
+
 ## File order
 
-`<script setup lang="ts">` first in new components, else match the file. Inside: imports, `defineOptions`, module constants and style maps, exported prop types, `defineEmits`, `defineProps`, `toRefs(props)` directly after, then composables, refs, computeds, handlers, watchers, `defineExpose`, lifecycle hooks. In Nuxt, `useSeoMeta` goes last.
+When the project has no order of its own. These are places, not comments to write:
 
-- **declaration order:** Put a declaration next to its peers, and a ref next to its computed.
-- **composable results:** Bind composable results to named constants.
-- **component name, recursion:** `defineOptions({ name })` for recursion gets a one-line reason.
+```text
+script    imports
+          props and emits
+          state
+          functions that use the state
+          composable calls
+          composable calls that use the state
+          other functions
+          watchers
+          lifecycle hooks, and composables that act like them
+          SEO
+template
+style
+i18n
+```
 
-## Templates
+Use the newest API the installed Vue has.
 
-- **template logic, ternaries, `:class`, `:style`:** Markup and bindings only. Ternaries, `import.meta` checks (they fail to compile), inline class or style arrays and objects, config objects and handlers longer than one call go in the script.
-- **`v-if`, animated content:** Keep animated content mounted and toggle a `visible` prop. `v-if` kills the leave transition. Start from a typed empty stub, not `null`.
-- **`createReusableTemplate`:** `createReusableTemplate` for markup repeated in one component only.
-- **`data-*` attributes:** Bind `data-*` to `cond || undefined`, so `[data-x]` selectors work.
-- **`v-once`:** `v-once` for HTML that JavaScript manages.
-- **`<img>`, empty src:** Render `<img>` only when its source exists.
-- **inline components, punctuation:** Keep inline components flush with punctuation, through the formatter's inline-element list if needed.
-- **`v-html`, sanitising:** Developer-authored HTML uses the trusted path. Sanitise only user content, and do not loosen the sanitiser for one consumer, since it ships to every client.
+## Where files go
+
+1. **Is this a block, a shared piece or a feature?** In a new project: `app/ui/` (or `app/components/ui/`), `app/components/`, and `app/features/<name>/`.
+2. **Would someone changing this feature find all of it in one folder?** Its components, stores, composables and core live together. A feature split between `components/` and its own folder is in two places.
+
+## Passing things in
+
+1. **What does the caller vary?** Try them in this order:
+   - **Slot:** anything they see. Plain text can be both: a `title` prop for the common case, inside a `title` slot for the rest, `<slot name="title">{{ title }}</slot>`.
+   - **Event:** anything they do about it. The component says what happened and decides nothing. Emit, do not take a callback prop.
+   - **Prop:** what is left, a value the component itself needs in order to work.
+2. **Could this name clash with the framework's?** Never declare a prop called `class`, `style` or `key`. Name the region: `contentClass`, `buttonClass`, default `''`, merged with `cn()` in a computed.
+3. **Is it a setting that affects every component?** Then the component reads it itself, as with reduced motion. A prop would make every caller repeat it.
+4. **Where do native attributes land?** On the real element, with `inheritAttrs: false` and `v-bind="$attrs"`, not on a prop such as `ariaLabelledBy`.
+
+## Template
+
+1. **Can I read it as markup?** One simple ternary is fine: `isOpen ? 'a' : 'b'`. A nested one, or logic, never is.
+2. **If the template needs logic, what is wrong in the script?** Usually the data has the wrong shape. Give it the shape the template reads, in a computed.
+3. **Does this leave with an animation?** Keep it mounted and toggle a `visible` prop, since `v-if` ends the leave transition.
+
+## Provide and inject
+
+1. **Is there a component between the two that would only pass it on?** Without one, use a prop.
+2. **Does the parent have to reach whatever is placed in its slot?** That is what inject is for: a draggable container and the items inside it.
+3. **Who changes the value?** Only the provider. It provides a function for changes, and its key is a `Symbol` in its own file.
+
+## Watchers
+
+1. **Can the value be computed?** Then no watcher. One that copies state into other state creates the race that a computed does not have.
+2. **What is outside Vue here?** A watcher keeps something Vue does not own in step with its inputs: an animation, a canvas, focus, a request, storage. Name that thing.
+3. **Could the code that makes the change do this itself?** Then call it there.
+4. **What happens to the last run when the next one starts?** Update it, or clean it up. Watch explicit sources, start once the element exists, and clean up with the scope.
 
 ## Styling
 
-- **BEM:** BEM projects: scoped `<style>`.
-- **`:deep()`:** Reach child markup with the child's selector inside `:deep()`: `:deep(.heading h1)`.
-- **Tailwind:** Tailwind projects: utilities, no new stylesheets.
-- **`cn()`, caller classes:** Merge caller classes with `cn()` in a computed.
-- **style maps:** Follow how siblings hold styles: a module-scope style map (`as const`, `keyof typeof` keys, paired `dark:` classes), or the block below.
-- **`<tailwind>` block, inline classes:** Projects with the `vue-tailwind-block` plugin: under six classes stay inline. Six or more, or a variant set, go in `<tailwind lang="yaml">`.
-- **one-class variants:** A variant that differs by one class and layout classes stay in markup.
-- **class strings:** No class strings in TypeScript, and no `dark:` group that repeats `dark:`.
-- **keyframes, `@property`, `clip-path`:** Keyframes, `@property` and `clip-path` go in scoped styles. For Shadow DOM, hoist `@property` to a shared stylesheet.
+1. **Which system does this project use?** Follow it: BEM with scoped styles, or Tailwind with no new stylesheets.
+2. **Does a component have variants?** `cva`, or the project's `<tailwind>` block if the plugin is installed. Do not add the plugin for a few components.
+3. **Is it one class of difference?** Leave it in the markup.
 
-## Props, events and slots
+## For the reviewer
 
-- **`withDefaults`, props:** `withDefaults(defineProps<Props>(), {...})`, objects from a factory or `undefined`, `*Class` props `""`.
-- **destructuring props:** Read props through the object. Destructure only a discriminated union `withDefaults` breaks, with explicit `= undefined`.
-- **emits, callback props:** Emit events, not callback props.
-- **shared composable:** A component that can import the shared composable calls it directly.
-- **event bus:** An event bus is only for features with no import relationship.
-- **`$attrs`, `inheritAttrs`:** Forward native attributes with `inheritAttrs: false` and `$attrs` on the real target, not props like `ariaLabelledBy`.
-- **`v-model`, `defineModel`:** Use the project's v-model helper (`defineModel`, a sync helper). Leave working bindings alone.
-- **empty slot:** An empty slot the caller passed renders nothing. Collapse it with `:empty`, not slot inspection.
-- **optional slots, scoped slots:** Guard optional slots with `v-if="$slots.default"`, and expose useful state through scoped slots.
+The writer may skip this. Check the diff against each line that applies:
 
-## Reactivity
-
-- **duplicate state, dedupe:** One source per piece of state. Merge extra data into it instead of a parallel computed with its own dedupe.
-- **store, fetching:** Read the loaded store first, fetch only what is missing, and write fresh data back to the shared cache.
-- **plain variables, untracked state:** Plain variables for state the template never reads, since tracking it buys nothing.
-- **static source:** Loop over the static source when no reactivity is needed.
-- **`shallowRef`, `ref`:** `shallowRef` for booleans and external mutable instances (with a version counter), `ref` for strings and objects (mutating an object in `shallowRef` updates nothing). Do not convert a `ref` whose nested fields are read.
-- **template refs:** `useTemplateRef` for template refs.
-- **per-frame callbacks:** No refs in per-frame callbacks, where tracking causes jitter.
-- **debounce:** Debounce writes from hot events.
-- **`watch`, `watchEffect`:** A watcher is a last resort: use a computed, a call where the change happens, or VueUse. Give explicit sources, compare structurally while ignoring callback fields, never `watchEffect` on params with callbacks (it loops), and stop one-time watchers.
-- **getters, `toValue`:** Pass getters to composables that call `toValue()`.
-- **top-level `await`:** `getCurrentInstance()` still works after a top-level `await` in `<script setup>`.
-
-## Composables
-
-- **composable names:** `use<Entity>`, singular.
-- **composable API:** Return state and intent-level actions (`loadNextPage`), with wiring inside. Rules come from the caller.
-- **bypassing a composable:** Fix a broken composable call instead of bypassing it.
-- **splitting composables:** Split fetching, derivation, rendering and actions. Keep a feature's actions and their state in one place.
-- **search:** Apply search at the render site.
-- **page work, plugin, store:** One-page work stays in the page, startup wiring in a plugin, and unpersisted state in a composable, not a store.
-- **VueUse, listeners, timers:** Use VueUse, `ufo` and `scule`, not hand-written listeners, timers or URL parsers.
-- **`useId`:** `useId()` for ARIA ids.
-- **mixins:** No `mixins`.
-- **SDK setup:** Initialise an SDK once, never in a click handler.
-- **removing listeners:** Remove only your own handler.
-- **per-item work:** Do per-item work once in the parent that has the list.
-- **`provide`, `inject`:** Pass values instead of injecting a provider, unless panels rendered by another page must follow the same behaviour.
-- **`hasInjectionContext`, `Symbol.for`:** Guard `inject()` with `hasInjectionContext()`, and use `Symbol.for(...)` keys across bundles.
-- **`app.provide`:** Keep `app.provide` helpers Vue-only: Nuxt is configured through Nuxt config.
-
-## Animation
-
-- **transitions:** Use the project's transition and transition-group components before writing your own, with no wrapper added for hooks.
-- **enter and leave:** Enter and leave move together with a short non-linear ease.
-- **animation files:** A feature's animation definitions sit in their own file beside it.
-
-## i18n
-
-- **i18n keys:** A feature's keys share one ancestor key, since flat keys collide, grouped by role (columns, states, labels), without over-nesting.
-- **locale files:** With per-module locale files, a feature with many strings gets its own.
-- **literal keys, `t()`:** Write full literal keys, never built from a variable, so they can be searched, and call `t()` where text renders. Data modules return keys.
-- **string fragments:** Fold fragments like "(optional)" into the string.
-- **i18n scope, `useI18n`:** Prefer `useI18n({ useScope: "parent" })` to an `<i18n>` block in children. If it fails, find out why before passing `t`.
+- **`withDefaults`, props:** `withDefaults(defineProps<Props>(), {...})` with an exported type. Read props through the object. Destructure only a discriminated union that `withDefaults` breaks.
+- **`shallowRef`, `ref`:** `shallowRef` for booleans and outside instances, `ref` for objects you mutate. Plain variables for what the template never reads, and in per-frame callbacks.
+- **open and close, `defineExpose`:** Expose open, close and toggle through slot props, not `defineExpose`.
+- **slots, `$slots`:** Guard an optional slot with `v-if="$slots.name"`. A slot passed empty collapses with `:empty`.
+- **composable API:** `use<Entity>`, singular. Return state and actions named for intent (`loadNextPage`). Rules come from the caller. Fix a broken composable, do not go round it.
+- **VueUse, listeners, timers:** Prefer it to hand-written listeners and timers. Remove only your own handler.
+- **`watchEffect`:** Never on params that hold callbacks: it loops.
+- **`hasInjectionContext`, `Symbol.for`:** In a library, guard `inject()` with `hasInjectionContext()`, and use `Symbol.for(...)` across bundles.
+- **splitting composables:** Split fetching, derivation, rendering and actions. A feature's actions stay with their state.
+- **event bus:** Only between features that do not import each other.
+- **`createReusableTemplate`:** For markup repeated inside one component only.
+- **`v-html`, sanitising:** Sanitise user content, and do not loosen the sanitiser for one consumer.
+- **`:deep()`, keyframes, `@property`:** Reach child markup inside `:deep(.heading h1)`. Keyframes, `@property` and `clip-path` go in scoped styles, and for Shadow DOM `@property` goes in a shared stylesheet.
+- **inline components, punctuation:** Keep an inline component flush with the punctuation after it.
+- **transitions:** Use the project's transition components first. Enter and leave move together with a short, non-linear ease, defined in a file beside the feature.
+- **i18n keys:** Full literal keys under one ancestor per feature, never built from a variable. Call `t()` where text renders, and fold fragments such as "(optional)" into the string. With per-module locale files, a feature with many strings gets its own. Prefer `useI18n({ useScope: "parent" })` to an `<i18n>` block in children.
 
 ## Vue checks
 
 ```bash
-grep -nE ':class="[[{]|:style="|import\.meta|<!--' <file>   # in <template>: no inline arrays or objects, import.meta or banners. A named :style binding is fine
-sed -n '/<template>/,/<\/template>/p' <file> | sed 's/?\.//g; s/??//g' | grep -nE '\? [^:]+ :'   # template ternaries
+grep -nE ':class="[[{]|:style="|import\.meta|<!--' <file>   # in <template>: no arrays, objects or import.meta. A named :style binding is fine
+sed -n '/<template>/,/<\/template>/p' <file> | sed 's/?\.//g; s/??//g' | grep -nE '\?[^:"]*:[^"]*\?|\?[^:"]*\?'   # nested ternaries
 ```

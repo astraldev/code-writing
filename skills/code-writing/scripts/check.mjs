@@ -10,6 +10,11 @@ const CONFIG_FILE = /\.config\.[^/]+$/
 const EXPORTED_VALUE = /^export (default|const|let|function|async function|class)/gm
 const ALLOWED_AS = /\bas const\b|import .* as |\* as |export \{[^}]* as /
 
+const COMMENT = /(^|[^:])\/\/|\/\*|<!--/
+const COMMENT_LINE = /^\s*(\/\/|\/\*|\*|<!--)/
+const NEW_NAME =
+  /^\s*(?:export .*?(?:function|const|let|interface|type|class) |(?:async )?function )(\w+)/
+
 const LINE_CHECKS = [
   { name: "any", pattern: /[:<,|(]\s*any\b|\bas any\b|\bany\[\]/ },
   { name: "casts", pattern: /\bas [A-Za-z{([]/, allowed: ALLOWED_AS },
@@ -24,8 +29,7 @@ const LINE_CHECKS = [
   { name: "forwarding arrows", pattern: /\.(catch|then)\(\w+ => \w+\(\w+\)\)/ },
   { name: "String.raw", pattern: /String\.raw/ },
   { name: "debug output", pattern: /console\.(log|debug|info|trace|dir)\(|debugger\b/ },
-  { name: "nested ternaries", pattern: /\?[^;?]*\?|\?[^;]*:[^;]*\?/, ignored: /\?\.|\?\?/g },
-  { name: "comments (skip URLs)", pattern: /(^|[^:])\/\/|\/\*|<!--/ },
+  { name: "nested ternaries", pattern: /\?[^;?]*\?|\?[^;]*:[^;]*\?/, ignored: /\?\.|\?\?|(['"`]).*?\1/g },
   { name: "raw colours outside tokens", pattern: /#[0-9a-fA-F]{3,8}\b/ },
   { name: "!important", pattern: /!important/ },
   { name: "arbitrary sizes", pattern: /\b[a-z-]+-\[[0-9.]+(px|rem)\]/ },
@@ -84,9 +88,12 @@ function addedToTracked(base, file) {
   return lines
 }
 
+function readLines(file) {
+  return readFileSync(file, "utf8").replace(/\n$/, "").split("\n")
+}
+
 function allLines(file) {
-  const lines = readFileSync(file, "utf8").replace(/\n$/, "").split("\n")
-  return lines.map((text, index) => ({ file, number: index + 1, text }))
+  return readLines(file).map((text, index) => ({ file, number: index + 1, text }))
 }
 
 function matches(check, text) {
@@ -96,6 +103,22 @@ function matches(check, text) {
 
 function format(line) {
   return `${line.file}:${line.number}: ${line.text.trim()}`
+}
+
+function formatWithCode(line) {
+  if (!COMMENT_LINE.test(line.text)) return format(line)
+
+  const below = readLines(line.file).slice(line.number)
+  const code = below.find(text => text.trim() && !COMMENT_LINE.test(text))
+  return `${format(line)}\n    above: ${code?.trim() ?? "nothing"}`
+}
+
+function findDetachedComments(file) {
+  const lines = allLines(file)
+  return lines.filter(({ text }, index) => {
+    const next = lines[index + 1]?.text.trim() ?? ""
+    return /^\s*\/\//.test(text) && (next === "" || next.startsWith("/*"))
+  })
 }
 
 process.chdir(git("rev-parse", "--show-toplevel").trim())
@@ -114,6 +137,25 @@ const added = codeFiles.flatMap(file => {
 const results = LINE_CHECKS.map(check => {
   const hits = added.filter(line => matches(check, line.text)).map(format)
   return { name: check.name, hits }
+})
+
+results.push({
+  name: "comments (skip URLs): true of the code below, and not said by it",
+  hits: added.filter(line => COMMENT.test(line.text)).map(formatWithCode),
+})
+
+results.push({
+  name: "comments cut off from their code (whole changed files)",
+  hits: codeFiles.flatMap(findDetachedComments).map(format),
+})
+
+const newNames = added.flatMap(({ file, text }) => {
+  const name = text.match(NEW_NAME)?.[1]
+  return name ? [`${name} (${file})`] : []
+})
+results.push({
+  name: "names: clear where they are called, without the definition",
+  hits: [...new Set(newNames)],
 })
 
 results.push({
