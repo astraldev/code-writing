@@ -8,7 +8,7 @@ Write down the answers that decide something.
 
 1. **What do the platform and the installed packages already give?** Start there, transitive packages included, once they are declared.
 2. **What is the hard part it solves?** Install for a solved problem: markdown, time zones, schemas. A package is the default over writing your own.
-3. **Do I know who maintains it?** A well-kept one, such as those from unjs or the Vite tools, needs no question. For any other, ask the user. Code whose work you cannot see is always asked about. Install the version the package manager picks, without looking up release dates.
+3. **Do I know who maintains it?** A well-kept one, such as those from unjs or the Vite tools, needs no question. For any other, ask the user. Code whose work you cannot see is always asked about.
 4. **Where will this run?** Code that must run without an install step cannot import a package. Say so, and offer the way round it, such as a build step. That choice is the user's.
 5. **What does every visitor pay for it?** Load it where the feature opens, unless the first screen needs it.
 
