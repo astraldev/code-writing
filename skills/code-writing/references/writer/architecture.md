@@ -20,8 +20,10 @@ Write down the answers that decide something.
 Write the file tree in your plan, with a few words on each file's job. An existing project's own folders come first.
 
 1. **What is this file's one job, in a few words?** If I need "and", it is two files.
-2. **What kind of thing is it?** That is its folder: `components/`, `composables/`, `utils/`. Only an entry, such as `module.ts` or `plugin.ts`, lies loose beside them.
+2. **What kind of thing is it?** That is its folder: `components/`, `composables/`, `utils/`. Beside those folders lie only an entry, such as `module.ts` or `plugin.ts`, and in a feature's folder the files that are its core.
 3. **Does it have only one user?** Then it stays in that user's file, unless it is a job of its own.
+4. **Does one thing take several files?** They get a folder named after it: `providers/stripe/` holds its client and its icon. A thing that fits in one file needs no folder.
+5. **Is a folder of similar things mixed with the code that runs them?** Keep only the similar things in it. Their shared type and the list of them go one level up.
 
 ## The next feature
 
