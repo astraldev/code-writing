@@ -4,14 +4,6 @@ The shape to aim for: a small core that knows nothing of who uses it, a contract
 
 Write down the answers that decide something.
 
-## Is this a module or a site?
-
-This changes the answers to the rest. Ask who can do something about it when the code is wrong.
-
-**A module runs inside code you will never see.** The people who installed it cannot edit it, and you cannot see how they call it or where they run it. So it assumes nothing about its surroundings and brings what it needs with it. What they see while calling it is all the help they get. A mistake in how it is called must reach the developer who made it, and must never take down their site in front of a visitor. Everything in it serves one purpose, so its files are sorted by what kind of thing they are, and any part of it may be the part someone relies on.
-
-**A site is the whole program.** You own every caller, know where it runs, and can change all of it today. So a mistake should stop it at once, while you are looking. The project's own setup can be relied on, and a guard against something that cannot happen only hides a fault. Its files are sorted by feature, because a feature is what you come back to change.
-
 ## The core
 
 1. **If nobody had asked for this page, what here would still exist?** An order, a price and a delivery exist without a checkout page. Those are the core. They go in `core/`, each on its own, with no framework, no page and no wording for the screen. The page is only one way to use them.

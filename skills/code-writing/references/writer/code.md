@@ -5,7 +5,7 @@ Write the smallest correct change, on facts you checked. Write down the answers 
 ## Any change
 
 1. **What was asked, in the user's words?** Every line in the diff serves that request. Anything else you would add goes in the hand-back, as a suggestion.
-2. **What did I read that proves this will work?** Name the file, the type or the library source. "It should work" is a guess.
+2. **What did I read that proves this will work?** Name the file, the type or the library source. "It should work" is a guess. For something you call, also read two or three places that already call it.
 3. **Which code already handles the other cases like this one?** Look in the project, then in its installed packages. If one place already handles every other kind of discount, add the new discount there, even when that place needs a change to accept it. A discount handled somewhere else becomes a second system to keep in step.
 4. **If this decision turns out wrong, how many files do I edit to change it?** It should be one. If it is more, several files hold a copy of the decision. Keep it in one file, and let the others read it from there.
 5. **Did a list of cases just get longer?** One more member of a union, `v-if`, `switch` case or title in a map means the next one will be added here too. Stop, and let each caller pass its own part in. This is not a mess beside the task: you are the one adding to it.
@@ -27,9 +27,10 @@ Write the smallest correct change, on facts you checked. Write down the answers 
 1. **Which arguments must the caller pass, and which can have a default?** The required ones come first. One options object holds the rest: `defineCachedEventHandler(handler, { maxAge: 60 })`.
 2. **Can a reader follow the call without opening the definition?** A factory returns a function, so the reader has to open the factory to learn what that function does. Use one only when it saves its callers more than that costs.
 3. **Why does this function need another parameter?** `fn(subject, other, options)` is the most it takes, except for maths. A function that needs more does two jobs, so split it.
-4. **Do all the branches run the same steps, such as check, convert, store and apply?** Then write the steps once, and put what differs between the branches in data. Outside services are the exception: each is a class behind an interface.
-5. **Do these functions all serve one feature?** Then they are a class: one place to manage that feature. In client code, plain functions or a factory, so unused parts are dropped.
-6. **Does this function do the work itself, or call the functions that do?** One that calls others reads as a list of steps, with the details in small named functions. Avoid one long function, and avoid one function for every line.
+4. **Where did this value come from?** A reader who meets `order.total` halfway down knows the answer, and one who meets `total` has to look for it. Take the object under one name and read its fields where they are used: `save(order: Order)`, then `order.total`. Do not take it apart in the parameter list. React components may, because that is how they are usually written.
+5. **Do all the branches run the same steps, such as check, convert, store and apply?** Then write the steps once, and put what differs between the branches in data. Outside services are the exception: each is a class behind an interface.
+6. **Do these functions all serve one feature?** Then they are a class: one place to manage that feature. In client code, plain functions or a factory, so unused parts are dropped.
+7. **Does this function do the work itself, or call the functions that do?** One that calls others reads as a list of steps, with the details in small named functions. Avoid one long function, and avoid one function for every line.
 
 ## Types
 
@@ -58,5 +59,7 @@ Write the smallest correct change, on facts you checked. Write down the answers 
 ## A bug
 
 1. **Have I seen it happen?** Reproduce it with a test that fails, then follow the path that really runs. See [`tests.md`](./tests.md).
-2. **Where does it start?** Fix it there, not where it shows, and look for the same mistake in its siblings.
-3. **Is the fix trivial?** Then make it, and explain it after. If it changes how things are built, explain the cause, say what you would do, and wait.
+2. **Could the code that looks wrong be deliberate?** Look for a note, a comment or a commit that explains it. If one does, say how the request goes against it before you change it.
+3. **Where does it start?** Fix it there, not where it shows, and look for the same mistake in its siblings.
+4. **Is the symptom the same after the fix?** Then the cause was wrong. Look again from the start, instead of adding to the first fix.
+5. **Is the fix trivial?** Then make it, and explain it after. If it changes how things are built, explain the cause, say what you would do, and wait.

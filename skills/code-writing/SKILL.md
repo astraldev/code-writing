@@ -1,6 +1,6 @@
 ---
 name: code-writing
-description: How this developer writes and reviews code. Load before writing, refactoring, fixing or reviewing code in any language, styling with CSS or HTML, building UI components, writing tests, adding dependencies, starting a project, or changing build tooling. Has extra rules for Vue, Nuxt, HTTP servers and command-line tools.
+description: Entry point for writing, changing or reviewing code, with what to read first, how to plan a change, where new code belongs, and when to stop and ask. Use before any feature, fix, refactor, component, style, test, script, dependency or new project, before handing code work to another agent, and before reviewing a diff, a PR or existing code. Use it even when the request sounds small, such as "fix this", "add a button", "clean this up", "why is this slow?" or "does this look right?". Covers any language, with extra guidance for TypeScript, CSS, Vue, Nuxt, Python, servers and command-line tools.
 ---
 
 # Code writing
@@ -20,6 +20,20 @@ This developer writes short messages and means what they say. Take the words lit
 7. **Did they change or delete something since my last edit?** Check `git diff` before each follow-up, and never put back what they removed.
 8. **Did they correct one thing?** Fix the same mistake everywhere it appears. If they say "only this one", change only that one, and name the others you left.
 
+## What kind of work is this?
+
+Answer this first, because it changes the answers to the rest. Ask who can do something about it when the code is wrong.
+
+**A module runs inside code you will never see.** The people who installed it cannot edit it, and you cannot see how they call it or where they run it. So it assumes nothing about its surroundings and brings what it needs with it. What they see while calling it is all the help they get. A mistake in how it is called must reach the developer who made it, and must never take down their site in front of a visitor. Everything in it serves one purpose, so its files are sorted by what kind of thing they are, and any part of it may be the part someone relies on.
+
+**A site or an app is the whole program,** on the web or on the desktop. You own every caller, know where it runs, and can change all of it today. So a mistake should stop it at once, while you are looking. The project's own setup can be relied on, and a guard against something that cannot happen only hides a fault. Its files are sorted by feature, because a feature is what you come back to change.
+
+**A server** follows the structure of its frontend when the same person maintains both, so a feature is found in the same place on each side.
+
+**A command-line tool** is run by people who can report a problem and cannot fix it. When it fails, it tells them enough to write that report.
+
+**Someone else's project** is followed in everything, also where its way goes against these files.
+
 ## Compare two plans
 
 Do this before you build anything. Do it again each time a new message changes your plan, because that is when a good plan gets dropped.
@@ -36,6 +50,7 @@ The plan you show has the steps in one line, the file that holds each value, and
 
 - **Carry on** when the design is simple, its parts are the usual ones, and a wrong choice is cheap to change. Show the plan and build it. Where a question file says to ask, take its suggestion, and list what you picked in the hand-back.
 - **Wait** when later work builds on the choice, when it is hard to undo, such as a public API, a data model or anything paid, or when the words of the request are unclear.
+- **Ask** when neither these files nor the project show which way the developer would go. Give the options, and the one you would pick.
 - **Argue once** when the request goes against these files. Say which question it fails, why that matters here, and what you would do instead. If you rule something out, say what would make it possible. Then follow their choice. Ask whether a feature is worth building only when they sound unsure about it themselves.
 - **Ask before** a commit, a push, a release, or a command the project does not already allow.
 
@@ -52,19 +67,20 @@ A project's own `AGENTS.md`, `CLAUDE.md`, `.agents/` and lint config outrank thi
 | Any code | [`code.md`](./references/writer/code.md): "Any change", then your parts |
 | A new module, feature or refactor | [`architecture.md`](./references/writer/architecture.md) |
 | Any new file | [`architecture.md`](./references/writer/architecture.md): "The files" |
-| A project you have not worked in | [`architecture.md`](./references/writer/architecture.md): "Is this a module or a site?" |
 | Components, dialogs, props, slots, a wrapper around a library | [`components.md`](./references/writer/components.md) |
 | State, stores, composables, hooks | [`state.md`](./references/writer/state.md) |
 | Names, constants | [`names.md`](./references/writer/names.md) |
 | Styles, layout, themes | [`styles.md`](./references/writer/styles.md) |
 | Forms | [`forms.md`](./references/writer/forms.md) |
 | Motion | [`motion.md`](./references/writer/motion.md) |
+| Code that runs many times a second, long lists, download size | [`performance.md`](./references/writer/performance.md) |
 | A package | [`dependencies.md`](./references/writer/dependencies.md) |
 | Tests | [`tests.md`](./references/writer/tests.md) |
 | Tools, scripts, lint, hooks, CI, releases | [`tooling.md`](./references/writer/tooling.md) |
 | Vue | [`stacks/vue.md`](./references/writer/stacks/vue.md) |
 | Nuxt | [`stacks/nuxt.md`](./references/writer/stacks/nuxt.md) and `vue.md` |
 | Server routes, database, any call to a service that is not ours | [`stacks/server.md`](./references/writer/stacks/server.md) |
+| Python | [`stacks/python.md`](./references/writer/stacks/python.md) |
 | A command-line tool | [`stacks/cli.md`](./references/writer/stacks/cli.md) |
 
 For the shape of a utility, store, composable, Vue component or server route, look at the closest one in the project. If there is none, open the matching file in [`examples/`](./references/writer/examples/).

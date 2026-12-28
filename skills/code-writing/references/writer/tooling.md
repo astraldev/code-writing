@@ -32,7 +32,7 @@ Write down the answers that decide something.
 
 ## Scripts
 
-1. **What language is this project in?** Its scripts are in the same one, so a TypeScript project has TypeScript scripts. Shell only when TypeScript cannot do it.
+1. **What language is this project in?** Its scripts are in the same one, also a script that runs once, because the person who reads it already knows that language. A TypeScript project has TypeScript scripts. Shell only when TypeScript cannot do it.
 2. **Will it be run again?** If not, type it once and do not keep it.
 
 ## When checks run

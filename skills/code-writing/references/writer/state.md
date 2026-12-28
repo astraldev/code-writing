@@ -41,3 +41,4 @@ Write down the answers that decide something. An answer you cannot give means th
 4. **Does it need the component to mount, unmount or update?** If not, it is a utility.
 5. **What happens when its input changes?** Say which parts are updated in place and which are rebuilt.
 6. **What does it start that has to be stopped, such as a timer or a listener?** Say when it stops each one.
+7. **How many components call this only to read one value?** Each call sets up everything in the composable. If two hundred cards call `useSearch()` to know whether a search is running, the page sets up two hundred copies of its requests and timers. Put the state in `useSearchState()`, and let `useSearch()` hold the actions and read its state from there. A composable that does little when called needs no split.
