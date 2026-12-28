@@ -10,7 +10,8 @@ Write down the answers that decide something. An answer you cannot give means th
 2. **Does the platform or an existing component already do it?** Read the existing one's props, variants and defaults first, and use its own loading, close and link behaviour.
 3. **Do these two versions have the same purpose?** Then they are one component, which can have two looks. A row that opens a page and a row that can be selected are both rows, so one component renders an `<a>` or a `<button>`. When the purpose and the look both differ, write two components, because joining them makes both harder to extend.
 4. **Does this component both request the data and lay it out?** An order page that does both is edited when the server changes, and again when the design changes. Let the page request the order and pass it to a component that only shows it. A long component with one job does not need splitting.
-5. **Which page uses this now?** Do not build a component or a prop that no page uses, because every visitor downloads it. A utility can be completed before anything needs it. A component cannot.
+5. **Does the markup hold logic?** Move conditions, computed objects and handlers of several lines above it, so the markup reads as markup.
+6. **Which page uses this now?** Do not build a component or a prop that no page uses, because every visitor downloads it. A utility can be completed before anything needs it. A component cannot.
 
 ## Extend it
 

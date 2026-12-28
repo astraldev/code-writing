@@ -10,16 +10,16 @@ The rules come from real corrections across coding sessions and from the
 developer's own projects. Prose rules stay in `writing`
 (`skills/writing/SKILL.md`).
 
-Most files are a short set of questions. The agent writing the code answers them
-and shows its design before it starts. A second, stronger agent then checks the diff
-against the exact rules at the same path in `references/reviewer/`, which the writer
-never opens.
+Most files are a short set of questions. The agent that writes the code answers them,
+compares two plans, and shows the one it chose. A second, stronger agent reviews the diff
+with the files in `references/reviewer/`, which hold the reasons behind the questions and
+a few facts. The writer never opens those.
 
 ## Layout
 
 ```
 skills/code-writing/
-  SKILL.md                        core rules, routing, hand-back
+  SKILL.md                        working agreement, and where to look
   references/
     writer/                       questions the agent answers before and while it writes
       code.md                     any code: scope, utilities, functions, types, errors, bugs
@@ -37,7 +37,6 @@ skills/code-writing/
       examples/                   short pieces of real code, one file per kind
     reviewer/                     the same tree, holding the exact rules to check a diff against
       review.md                   how to review
-      checklist.md                what to check in every diff
       ui.md                       native elements, loading, lists, images, accessibility
   scripts/
     check.mjs                     lists added lines that may break a rule

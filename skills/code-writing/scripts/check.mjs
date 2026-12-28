@@ -26,9 +26,12 @@ const CHANGING_CALL =
   /([\w$]+)(?:[?!]?\.[\w$]+)*?[?!]?\.(?:set|add|delete|clear|push|pop|shift|unshift|splice|revert|remove|setItem|removeItem|setAttribute|removeAttribute)\(/
 const ASSIGNMENT = /^\s*([\w$]+)(?:\.[\w$]+|\[[^\]]*\])*(?:\+\+|--|\s*(?:[-+*/]|\?\?|\|\||&&)?=(?![=>]))/
 
+// Text and comments are not code, and the word "as" in them is not a cast.
+const TEXT = /(['"`]).*?\1|\/\/.*|^\s*(?:\/?\*|<!--).*/g
+
 const LINE_CHECKS = [
   { name: "any", pattern: /[:<,|(]\s*any\b|\bas any\b|\bany\[\]/ },
-  { name: "casts", pattern: /\bas [A-Za-z{([]/, allowed: ALLOWED_AS },
+  { name: "casts", pattern: /\bas [A-Za-z{([]/, allowed: ALLOWED_AS, ignored: TEXT },
   {
     name: "suppressions",
     pattern: /@ts-(ignore|expect-error|nocheck)|eslint-(disable|enable)/,
@@ -38,6 +41,10 @@ const LINE_CHECKS = [
     pattern: /(function\s*\w*\s*|=\s*(async\s*)?)\(\s*\{[^)]*\}[^)]*\)\s*(=>|\{)/,
   },
   { name: "forwarding arrows", pattern: /\.(catch|then)\(\w+ => \w+\(\w+\)\)/ },
+  {
+    name: "failures turned into an empty answer",
+    pattern: /\.catch\(\s*(?:async )?\(?\w*\)?\s*=>\s*(?:\[\]|\(?\{\s*\}\)?|null|undefined|false|""|'')\s*\)/,
+  },
   { name: "String.raw", pattern: /String\.raw/ },
   { name: "debug output", pattern: /console\.(log|debug|info|trace|dir)\(|debugger\b/ },
   { name: "nested ternaries", pattern: /\?[^;?]*\?|\?[^;]*:[^;]*\?/, ignored: /\?\.|\?\?|(['"`]).*?\1/g },

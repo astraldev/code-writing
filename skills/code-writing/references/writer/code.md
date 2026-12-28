@@ -9,7 +9,7 @@ Write the smallest correct change, on facts you checked. Write down the answers 
 3. **Which code already handles the other cases like this one?** Look in the project, then in its installed packages. If one place already handles every other kind of discount, add the new discount there, even when that place needs a change to accept it. A discount handled somewhere else becomes a second system to keep in step.
 4. **If this decision turns out wrong, how many files do I edit to change it?** It should be one. If it is more, several files hold a copy of the decision. Keep it in one file, and let the others read it from there.
 5. **Did a list of cases just get longer?** One more member of a union, `v-if`, `switch` case or title in a map means the next one will be added here too. Stop, and let each caller pass its own part in. This is not a mess beside the task: you are the one adding to it.
-6. **Which code does nothing once this change is in?** Delete it in the same change.
+6. **Which code does nothing once this change is in?** Delete it in the same change. A change meant to simplify the code removes more than it adds.
 7. **Is there bad code next to the code I am changing?** Leave it as it is, and mention it in the hand-back. An edit nobody asked for hides the real change.
 
 ## Utility
@@ -19,7 +19,7 @@ Write the smallest correct change, on facts you checked. Write down the answers 
 3. **Which is easier to read and understand: the package's line or mine?** `uniq(words)` says what it does, and `[...new Set(words)]` has to be worked out. See [`dependencies.md`](./dependencies.md) for when a package is too much.
 4. **Will this be needed with another value?** Then take the value as an argument. One `days()` function gives `days(7)` and `days(1)`, and replaces a `WEEK` constant in one file and a `DAY` constant in another.
 5. **Can a caller change how it behaves without editing it?** The utility does the job. The caller passes in how the job is done, as arguments or options.
-6. **If one copy has a mistake, does the other copy have it too?** Then move the code to one place as soon as there are two copies, as with a price calculation. Otherwise a fix in one copy leaves the other one wrong. Copies that only look alike, such as two similar layouts, can stay separate until there is a third.
+6. **If one copy has a mistake, does the other copy have it too?** Then move the code to one place as soon as there are two copies, as with a price calculation. Otherwise a fix in one copy leaves the other one wrong. Copies that only look alike, such as two similar layouts, can stay separate until there is a third. When you do share the code, convert every place that has a copy.
 7. **Is the utility complete?** If it can pause, it can also resume. If it can save, it can also remove. Write both, even when nothing calls the second one yet.
 
 ## Function

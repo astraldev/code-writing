@@ -1,13 +1,17 @@
 # Review
 
-## Ask first
+For each part the diff touches, read the writer's file and the one of the same name in this folder. You may change a file to try something. Put it back after.
 
-1. **Do the writer's answers match the diff?** Check each one against a file and line.
-2. **Which lists of cases did this diff make longer?** A union, a `switch`, a `v-if`, a map by name. Say what the next case will cost, and what each caller could pass in.
-3. **If I break this line, does a test fail?** Try it on the lines that matter most.
-4. **What is here that nobody asked for?** List it all.
-5. **What did I run, and what do I only believe?** Say which is which.
-6. **Can lint, a type or the build catch this next time?** Then add it there, and drop the rule.
+## What to do
+
+1. **Start the program the way the user will, on the version they have.** If you cannot, write `not checked`.
+2. **Run `node <this skill>/scripts/check.mjs` from the project.** It compares with the main branch, or with a commit you give it. Each line it lists may be fine, so judge every one.
+3. **Compare the diff with the plan the writer gave.** What changed, and did anyone ask for that? Without a plan, work out from the diff which file holds each value.
+4. **Look for work done twice.** Does the change build something that another part already does for the other cases? Which lists of cases did it make longer?
+5. **Take each new file, and think of two unrelated changes that would both edit it.** If you find two, it holds two jobs.
+6. **Follow each failure from where it starts to what the person sees.** An outage that ends as an empty list is the kind this finds.
+7. **Break the lines that matter most, one at a time.** Does a test fail?
+8. **List what is here that nobody asked for.**
 
 ## What counts
 
@@ -21,47 +25,20 @@ A finding is a real problem in correctness, runtime cost, types, duplication, sc
 
 Keep a project's workaround in that project. Do not make it a universal rule.
 
-## Handling findings
+## The report
 
-A finding is a claim until checked, and a report is not a fix.
+You report, and the session that gave the task fixes. If you are reviewing your own code, fix what you confirm.
 
-- **confirmed findings:** Fix confirmed findings in place and re-verify. A list to approve costs the user a turn per obvious fix. Bring the user only decisions that are theirs, one at a time.
-- **fix the code, not the rule:** Never rewrite a rule or architecture doc to excuse a violation.
-- **"why does X do this?":** "Why does X do this?" about a rule break means fix it.
-- **checking a finding:** A finding is a claim, from you or a subagent. Check it against source, types and callers, or run the code. One that says callers break names those callers.
-- **disputed findings:** Settle a dispute with the line, the library source or a run. If the finding was right, fix it and name the commit.
-- **suggestions, severity:** Label suggestions as suggestions. Only a defect is a bug.
-- **redesigns, debt:** Log redesigns where the project keeps issues (often `todo.md`) with file, line and observable outcome. Build after approval.
-- **migrations:** Clear recurring debt early in a migration, before later phases multiply it.
+- **Blocks the change:** it loses data, breaks what worked, shows something untrue, opens a security hole, or puts a value or rule in two places.
+- **Should be fixed:** it will cost someone later, such as a test that cannot fail or a name that lies.
+- **Small:** everything else. Leave out what nobody would act on.
 
-## Your own diff
+For each finding, give the file and line, what is wrong, what it costs, and whether you ran it or only read it. Accept the change when nothing blocks it. End with one line for what ran and one for what was not checked. Do not list the checks that passed.
 
-The user's review is for decisions, not for mistakes you could have found. Before they first see it:
+**A finding is a claim until checked.** Check it against the source, the types and the callers, or run the code. One that says callers break names those callers. Never change a rule to excuse the code.
 
-- **checklist:** Run [`checklist.md`](./checklist.md), and check the project's `AGENTS.md`.
-- **full reads, no grep review:** Read changed files and callers in full against every applicable rule; never substitute grep skims.
-- **secondary regressions:** Re-check every review fix so patching one defect does not introduce another.
-- **why is this here:** Ask why every modifier, parameter, helper, name and comment is there. "Nearby code does it" is no answer.
-- **earlier corrections:** Re-apply every correction the user made this session.
-- **subagent output:** Check subagent output for files nobody asked for.
-- **hook cost:** Ask how often each hook fires and what layout it reads and writes.
-- **double firing, overlap, stale results:** Ask whether each async handler or event can fire twice or overlap, and whether a stale result can overwrite a newer one.
-- **walkthrough:** Walk the feature line by line from the first interaction to the last, including CSS that sets order.
-- **oversized diff:** Shrink a diff far larger than its cause.
-- **before a release:** Before a release, audit exports, defaults and templates.
+## Reading the diff
 
-## Second review
+**Whoever wrote the code reads what they meant, not what is there.** So read changed files and their callers in full, and walk the feature from the first interaction to the last. Ask whether each handler can fire twice or overlap. Compare moved code with the base branch before calling it new.
 
-The reviewer is the stronger model. It opens the writer's question files for the parts the diff touches, checks each written answer against a file and line, then goes through the file at the same path in this folder. It lists what the diff adds that nobody asked for. The session that gave the task decides what to fix.
-
-Whoever wrote the code reads what they meant, not what is there. Get a fresh-context review for large features, ports, subtle bugs, concurrency, caching, native code, big merges, or anything that feels overbuilt. Give it the intent, the hard constraints, and a request for evidence per item, without leading checklists that hide other bug classes. Audit compressed docs or rules for lost rationale, and have long audits write progress to a file. When agents read in bulk, use two models, because one reader skews the result.
-
-## Someone else's diff
-
-Read it against the base branch, with `git show` or `git log -p` before blaming a line, since reordered code looks new. Separate formatting from logic, and weigh lines added against removed. After a port, say what behaviour changed. Then check:
-
-1. Scope: only what was asked, dead code gone, no silent API break.
-2. Reuse: platform and existing primitives before new helpers.
-3. Types and errors: no casts or silent fallbacks, guarded reads, bounded inputs.
-4. Cost: no mixed reads and writes, per-frame reactivity or idle loops.
-5. Siblings updated, and claimed checks really ran.
+A fresh reviewer is worth it for a large feature, a port, a subtle bug, concurrency, caching, or anything that feels overbuilt. Give them the intent and the limits, not a list of suspects.
