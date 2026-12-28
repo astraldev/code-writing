@@ -1,13 +1,11 @@
 # Forms: for the reviewer
 
-Check the diff against each line that applies.
+A finding says which reason below the code goes against, and what it will cost. Read the file of the same name in `writer/` too, where there is one.
 
-- **dirty baseline:** Reset the dirty baseline after the first data loads.
-- **unavailable options:** Disable an unavailable option and keep it visible, so users know it exists.
-- **backend options:** List only options the backend accepts.
-- **submit, redirect, double click:** Await the request before navigating, redirect only on success, and block a second submit.
-- **separate forms:** Each flow has its own form and page.
-- **conditional fields:** Show conditional fields only when needed.
-- **labels, descriptions:** Every input has a label and description.
-- **pending button, spinner:** A control that starts a request shows it and is disabled, and no global cursor rule overrides its wait cursor.
-- **field formatting:** Formatting belongs to the field, its rules to the form.
+**A form should never claim something the server has not done, or let someone send it twice.** The control that started a request shows it and is disabled, and the page moves on only after success.
+
+**People need to know what a choice is and why they cannot have it.** Every input has a label. An unavailable option stays visible and disabled, and only options the backend accepts are listed.
+
+## Facts
+
+- Take the "unchanged" baseline after the first data has loaded, or the form starts out dirty.

@@ -20,6 +20,7 @@ Write down the answers that decide something.
 2. **Does the interface say what is done, and not how?** `send(person, message)`, never `url`, `apiKey` or `toBody`. A service with its own SDK or a second login step then fits without a change to the others.
 3. **Do the classes repeat a step?** Share that step in a function they call. A cache is another class with the same interface around the first.
 4. **What does the caller get when that service fails?** An error with a code, thrown. Never `{}`, and never cached.
+5. **Does every page view reach that service?** Save its answers for a while, or each reload spends its rate limit and waits for it. Never save a failure.
 
 ## Data
 

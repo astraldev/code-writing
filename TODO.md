@@ -12,9 +12,6 @@
   - Projects on ESLint keep it. New projects use the shared setup.
   - Then remove each rule that lint enforces from the skill.
 - [ ] Share the project setup too: `package.json` scripts, `tsconfig`, test config, editor config and CI.
-- [ ] Finish turning every skill file into questions. Left: the parts of `reviewer/ui.md` below.
-- [ ] Later, not important now: turn the rest of `reviewer/ui.md` into questions (loading, lists, icons, images,
-      accessibility). It has no rule for an empty list yet.
 - [ ] Make the other vague questions concrete. "Did a list of cases just get longer?" was followed where
       "do I add a file or edit the core?" was read and ignored.
 - [ ] Test the skill with the user in the loop: show the design, argue, wait. Every test so far ran an
