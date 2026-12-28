@@ -6,7 +6,7 @@ Write down the answers that decide something.
 
 ## When to write them
 
-1. **Is this a new feature?** Build its base first, then test what is expected of it.
+1. **Is this a new feature?** Build its base first, then write tests for what is expected of it, in the same change. Do not leave them for after the review.
 2. **Is this a bug?** The test comes first. Write one that fails because of the bug, which proves the bug exists, then write the fix. A trivial fix whose bug could not come back unnoticed needs none.
 3. **Does the project already work another way?** Follow it.
 
@@ -21,7 +21,7 @@ A test holds on to a few named points in the interface, and nothing else. The ma
 ## What to test
 
 1. **What should a person be able to rely on here?** On a website, test that in a real browser, through the control points. The name says it: "closing the page keeps the draft".
-2. **Is there logic a flow cannot pin down?** Test that directly, such as the edge cases of a calculation. Never test one behaviour in both places.
+2. **Is there logic that a browser test cannot check well?** Test that directly, such as the edge cases of a calculation. Never test one behaviour in both places.
 3. **What does a library's caller do, and what will they get wrong?** Test both through the public API: the normal use, and what each mistake does in development and in production.
 4. **Is it trivial?** `1 + 1` needs no test. Neither do getters, constants, or what the platform and libraries already promise.
 
@@ -31,11 +31,12 @@ A test holds on to a few named points in the interface, and nothing else. The ma
 
 ## When to run them
 
-Tests cost compute, and a run is wasted if the code is about to change. The one exception is a bug's own test, which runs once before the fix, to see it fail. For the rest, ask in this order:
+The full suite costs compute, and that run is wasted if the code is about to change. The tests for this change are few, so they run while you work.
 
-1. **Is every task we agreed on finished?** If not, do not run them yet.
-2. **Is the user still to review, or planning something else?** Then do not run them. Hand back, and say the tests have not run and what they wait for.
-3. **Is all of it settled?** Run them once, on what changed. If you cannot tell, ask whether anything else is coming.
+1. **Which tests did I write or change?** Run those, and fix what fails before you hand back. A bug's test also runs once before the fix, to see it fail.
+2. **Has the user reviewed the change, and is every agreed task finished?** Then run the full suite once. If you cannot tell whether more changes are coming, ask.
+3. **Is the user still to review?** Do not run the full suite. Hand back, and say which tests ran and that the full suite has not.
+4. **Is this project small enough to typecheck in a few seconds?** Then run the typecheck with your tests. In a large project, do not run it: it checks every file to cover a few changed ones, and costs far more than it finds. Say in the hand-back that it has not run.
 
 ## How it reads
 

@@ -6,14 +6,14 @@ Write down the answers that decide something. An answer you cannot give means th
 
 ## Any state
 
-1. **Is it state, or can it be worked out from other state?** Work it out.
-2. **How long must it live?** The component, the visit, the device or the account. Say when it is cleared, too.
+1. **Can this value be worked out from other state?** Then compute it, and do not store it.
+2. **How long must this value last?** It can last until the component closes, until the visit ends, or for as long as the device or the account keeps it. Say what clears it, too.
 3. **When a new request starts, what happens to the old one?** Cancel it, where it was made. Someone who searches "cat" and then "car" must never see the results for "cat" arrive last. What cannot be cancelled is ignored when it arrives.
 
 ## Store or composable
 
 1. **Is it a group of data that separate areas need, or one focused job?** A group is a store, saved or not. A job is a composable, even when it keeps state.
-2. **What group is it, in one word?** Group by what the data means. One small thing with one user is not a group.
+2. **Which group does this value belong to, in one word?** Group values by what they mean. One small value with one user does not need a store.
 3. **Does it hold enough to be worth splitting?** Then give each section its own store under one name: `settings/account`, `settings/profile`. AA and LiPo batteries are both batteries, on separate shelves. A good line to split on is what only this visit needs against what is private or persists, such as a session id.
 4. **Do two places need the same kind of data without sharing it?** They are sections too, with the owner in the name: `player/main` and `player/preview`.
 
@@ -31,13 +31,13 @@ Write down the answers that decide something. An answer you cannot give means th
 ## Telling others
 
 1. **Would this store have to know what others do with the news?** It should not. When it changes something others need and cannot reach cleanly, it broadcasts that, and whoever is interested subscribes. An order store says the order is complete, and knows nothing about the cart, the email or the stats. When its own work needs one step from another store, it calls that store's action.
-2. **Is this a value or an event?** A value is watched. An event is sent once to whoever subscribed.
+2. **Do the others need the latest value, or to know that something happened?** Let them watch a value. Send an event once, to whoever subscribed.
 
 ## Composable
 
-1. **How many jobs does it do?** One. Running an animation, rebuilding it on change and reading the motion setting are three composables, and the bigger ones call the smaller.
-2. **Is the public one as small as it can be?** An option that only my own components need belongs in a second, internal composable.
+1. **Does this composable do anything with its value besides keep it up to date?** A timer composable counts seconds. If it also writes the count to local storage, then moving the count to a server means editing the timer, although the counting did not change. Put the storage code in a second composable, and let a third one call both. An animation has three such parts: running it, rebuilding it when its options change, and reading the reduced motion setting.
+2. **Does the public composable have an option that only my own components use?** Move that option to a second, internal composable.
 3. **Does it behave in two ways, depending on where it is used?** Give each way its own composable, and let the component pick one.
-4. **What does it need from the component's life?** If nothing, it is a utility.
-5. **What happens when its input changes?** Say what is updated in place and what is rebuilt.
-6. **What does it clean up, and when?**
+4. **Does it need the component to mount, unmount or update?** If not, it is a utility.
+5. **What happens when its input changes?** Say which parts are updated in place and which are rebuilt.
+6. **What does it start that has to be stopped, such as a timer or a listener?** Say when it stops each one.

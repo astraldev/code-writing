@@ -29,7 +29,7 @@ It lists added lines that may break a rule, new names, comments with the code be
 - [ ] No JavaScript does what HTML or CSS can. Icon-only controls have labels, and ARIA follows real state.
 - [ ] UI was seen in a browser: phone width, both themes, WCAG AA contrast.
 - [ ] Tests cover this code, not a library. A regression test failed before the fix.
-- [ ] Once every task was finished and reviewed, the typecheck and affected tests ran after the last edit. Before that, the hand-back says they have not run. No process left running.
+- [ ] The tests written or changed for this work exist, and passed after the last edit. The full suite ran once the user had reviewed. The typecheck ran only if the project is small. The hand-back names whichever has not run. No process left running.
 - [ ] Reviewer claims and browser-support claims were checked against primary sources.
 
 ## Stack checks

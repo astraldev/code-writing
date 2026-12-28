@@ -11,7 +11,7 @@ Check the diff against each line that applies.
 - **transparent I/O boundary:** Keep domain stores about domain data. A store may make one clean call for its own data; caching, retries, and offline interception stay in one lower-level boundary layer.
 - **pure proxies, pass-throughs:** Keep proxy and binding layers faithful to upstream behavior, never divergent high-level abstractions.
 - **protocol, providers, adapters:** Keep protocol logic apart from any provider; wrap each external source in one class behind a shared interface.
-- **shared code, feature branches:** Shared code holds no option or branch for one feature.
+- **shared code, feature branches:** Shared code holds no option or branch that names one feature. An option any caller could turn on is fine, off by default.
 - **missing option:** If shared code lacks an option one consumer needs, add it with today's value as the default.
 - **feature logic, preferences:** A feature's logic and preferences stay in the feature.
 - **cross-cutting, global state:** Cross-cutting concerns live in the one client every request passes through.

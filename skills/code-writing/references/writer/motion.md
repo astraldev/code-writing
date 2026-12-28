@@ -17,4 +17,4 @@ Write down the answers that decide something.
 ## How to build it
 
 1. **Will there be many of these, or a sequence?** One change between two states is a CSS transition. When CSS would get hard to maintain, use the animation library the project has.
-2. **How does it leave?** The way it came. What came in smoothly goes out smoothly, also when it is closed halfway through opening. The project's tone decides the rest.
+2. **How does the element leave?** In the same way it entered. If it came in smoothly, it goes out smoothly, also when it is closed halfway through opening. The project's tone decides the rest.
