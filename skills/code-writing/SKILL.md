@@ -1,6 +1,6 @@
 ---
 name: code-writing
-description: How this developer writes and reviews code. Load before writing, refactoring, fixing or reviewing code in any language, styling with CSS or HTML, building UI components, writing tests, adding dependencies, starting a project, or changing build tooling. Has extra rules for Vue, Nuxt, React Native and Expo, HTTP servers and command-line tools.
+description: How this developer writes and reviews code. Load before writing, refactoring, fixing or reviewing code in any language, styling with CSS or HTML, building UI components, writing tests, adding dependencies, starting a project, or changing build tooling. Has extra rules for Vue, Nuxt, HTTP servers and command-line tools.
 ---
 
 # Code writing
@@ -63,7 +63,7 @@ Put the final answers in the hand-back.
 
 For the shape of a utility, store, composable, Vue component or server route, look at the closest one in the project. If there is none, open the one matching file in [`examples/`](./references/writer/examples/).
 
-React Native and command-line tools have a file in [`stacks/`](./references/writer/stacks/).
+Command-line tools have a file in [`stacks/`](./references/writer/stacks/).
 
 Before handing back, open each file you made and read it again, as if someone else wrote it. Does it have one job? Does each name do only what it says, with no `find` that also deletes? Is one job handled in two files? Fix those first.
 

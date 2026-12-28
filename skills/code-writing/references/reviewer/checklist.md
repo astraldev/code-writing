@@ -33,4 +33,4 @@ It lists added lines that may break a rule, new names, comments with the code be
 
 ## Stack checks
 
-[Vue](./stacks/vue.md#vue-checks), [Nuxt](./stacks/nuxt.md#nuxt-checks), [React Native](../writer/stacks/react-native.md#react-native-checks), [server](./stacks/server.md#server-checks).
+[Vue](./stacks/vue.md#vue-checks), [Nuxt](./stacks/nuxt.md#nuxt-checks), [server](./stacks/server.md#server-checks).
