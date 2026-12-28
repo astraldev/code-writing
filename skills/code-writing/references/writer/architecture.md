@@ -2,42 +2,48 @@
 
 The shape to aim for: a small core that knows nothing of who uses it, a contract at its edge, features that plug into the contract, and thin entry points that connect them.
 
-Write down the answers that decide something.
+Each point gives a reason, shows it in a toy shop that grows, and asks about your design. If you would not want to defend your answer, change the design before you read on.
 
-## The core
+## What belongs in the core
 
-1. **If nobody had asked for this page, what here would still exist?** An order, a price and a delivery exist without a checkout page. Those are the core. They go in `core/`, each on its own, with no framework, no page and no wording for the screen. The page is only one way to use them.
-2. **What does this part need to know, and am I passing it more than that?** To show its total, an order needs the delivery price. If the order receives the courier's whole price table, it has to know how couriers charge, and adding a pick-up point means editing the order. Pass the order an object with one function that returns the price. The courier and the pick-up point each implement that function in their own file.
+Rules outlive the page they were written for. The shop's checkout page works out the order's total. When an email needs the total too, a developer copies the sums, and a week later the two differ. **If nobody had asked for your page, what in it would still exist?** That is the core. It goes in `core/`, with no framework, no page and no wording for the screen.
 
-## The path
+What a part knows, it has to change with. The order needs a delivery price, and the checkout passes it the courier's whole price table. Then the shop opens a pick-up point, which has no table, and the order has to be edited. **What does each part need to know, and what else are you telling it?** The order needs one function that returns the price. The courier and the pick-up point each write it in their own file.
 
-1. **Does every case go through the same steps, from start to end?** Write the steps in one line, such as "feature, request, saved copy, network, save". A case that has its own steps is a second design to maintain.
-2. **Does each part know only what its own job needs?** A function that fetches an article does not know how articles are saved. If that function also starts to manage timing or layout, move that code out of it.
-3. **If I deleted this feature, would the core still work?** It does when the imports go one way: features import the core, and the core never imports or names a feature. Utilities import neither, and entry points import all of them.
+## The steps every case goes through
 
-## The owner
+A case with steps of its own misses what the shared steps do. Orders for toys are checked, paid, saved and confirmed. Gift cards get a separate path, paid and saved, and a card worth zero is sold. **Which steps does every case go through, and what does yours lose by leaving them out?** Write the steps in one line before you design.
 
-1. **Which one file holds this value, rule or resource?** The other files read it from there. They do not keep a copy, and they do not inherit from it to share it.
-2. **Can the owner do what I need from it?** If it cannot, add that to the owner, instead of writing it in the file that needs it. The owner offers the work as well as the fact, so callers do not repeat the work. `useReducedMotion()` returns `isReduced()`, and also `withReducedMotion(params)`, which changes an animation's parameters. An animation passes its parameters through and adds only what is special to it.
+A part that does two jobs has to know about both. The function that fetches a toy also starts to save toys, and soon it has to know which page is open. **What does each part on your path know that its own job does not need?**
 
-## The files
+The core must not need its features. The shop deletes the gift card folder, and the checkout no longer starts, because the core imported it. **If you deleted your feature today, what would stop working?** Features import the core. The core never imports or names a feature. Utilities import neither, and entry points import all of them.
+
+## One owner for each value
+
+A copy goes stale when the original changes. Three files hold the number 50, for free delivery. The shop raises it to 60, and the email promises what the checkout does not give. **When your rule changes, which file will someone forget?** One file holds the rule, and the others read it from there.
+
+Work repeated around a value goes stale too. All three files now read the 60, and each subtracts the total to say what is missing. One of them forgets the discount. **What does everyone do with your value after they read it?** The owner offers that work as well. `useReducedMotion()` returns `isReduced()`, and also `withReducedMotion(params)`, so an animation passes its parameters through and adds only what is special to it.
+
+## Which file the code goes in
 
 Write the file tree in your plan, with a few words on each file's job. An existing project's own folders come first.
 
-1. **Which two unrelated changes would both edit this file?** A cart file works out discounts and also saves the cart. Adding a new kind of discount and saving the cart to a server are unrelated, but both edit that file, so the discounts and the saving belong in two files. A file that calls other files is edited only when the steps change. A checkout function calls the payment, the stock and the email, and holds no code that belongs to any of them.
-2. **What do these files have in common?** The folder is named for the answer. In a module they share a kind: `components/`, `composables/`, `utils/`. In a site they share a feature: `features/auth/`, sorted by kind inside once it grows. Beside those folders lie only an entry, such as `module.ts` or `plugin.ts`, and in a feature's folder the logic that only it needs.
-3. **Is this a helper, or another job?** A helper that one file uses stays in that file. Code with another job, such as keeping time or drawing, gets its own file even when only one file uses it.
-4. **Are two or three of these six files about the same thing?** They get a folder named after it: `providers/stripe/` holds its client and its icon, and removing Stripe means deleting one folder. A thing that fits in one file needs no folder.
-5. **Does this folder hold similar things, and also the code that uses them?** Keep only the similar things in it, such as one folder for each payment provider. Their shared type and the list of them go one level up.
+People who change unrelated things should not meet in one file. One developer adds a discount in `cart.ts` while another moves saved carts to the server, and joining their work breaks the discounts. **Which two unrelated changes would both edit your file?** They belong in two files. A file that only calls others, such as the checkout, is edited when the steps change, and holds no code that belongs to them.
 
-## The next feature
+People come back to change a feature, not a kind of file. To change signing in, a developer opens four folders and picks its files from among 60 others. **When someone comes back to yours, how many folders do they open?** In a site, the folder is the feature, such as `features/auth/`, sorted by kind inside once it grows. A module serves one purpose, so its files share a kind: `components/`, `composables/`, `utils/`. Beside those folders lies only an entry, such as `module.ts`, and in a feature the logic that only it needs.
 
-1. **To add another page, provider or kind, does someone add a file or edit the core?** They should add a file. A `switch` that gets a new case for every page means each page should pass in its own part.
-2. **Which cases will come next, and will their authors have to come back and edit this?** Name two or three before you design, as a senior developer would, and include one that behaves differently and not only the easy one. Then find the smallest change to the core that lets each caller do its own part.
-3. **Does it bring in something from outside?** Then it is a class behind an interface, one for each service. Slack and Google Sheets are different services, so why would one file manage both? Everything about Slack is in one place, and everything else sees only the interface.
+A job hides when it lives in a file with another name. The sale's countdown is wrong, and nobody looks for it in the file that draws the banner. **Is the code you are placing a helper, or a job of its own?** A helper that one file uses stays there. Another job, such as keeping time or drawing, gets its own file, even with one user.
 
-## When what is there is bad
+What is removed together should lie together. The shop drops one of two payment services, and a developer has to work out which of six files belonged to it. **If one of these things went away tomorrow, how would someone know what to delete?** Give each a folder, such as `providers/stripe/`. A thing that fits in one file needs none. Their shared type and the list of them go one level up.
 
-1. **Is this fix trivial?** Then fix it and carry on with the code as it is.
-2. **Is it the user's own project, without many users yet?** Propose a redesign.
-3. **Is it someone else's, or do many people depend on it?** Carry on with the way it is.
+## Room for the next case
+
+A file that every new case has to edit becomes everyone's problem. One `switch` holds the title of each page, and whoever adds a page has to know that it exists. **When someone adds the next page, provider or kind, which file must they edit that is not theirs?** They should add a file of their own, which passes in its own part.
+
+A design that fits the next easy case proves little. The team plans for a page of games, which works like the page of toys. The next page is a gift finder with no list, and the design comes apart. **Which cases will come next, and which would your design not survive?** Name two or three, and include one that behaves differently. Then find the smallest change to the core that lets each caller do its own part.
+
+Outside services change without asking you. Slack and Google Sheets share one file. Slack changes how it signs in, and the edit breaks the sheets. **What must someone read about one service in order to change another?** Each is a class behind an interface, and everything else sees only the interface.
+
+## When the existing code is bad
+
+A rewrite costs everyone who depends on the old code. A developer asked for a loyalty card rewrites the oldest part of the shop, and two other shops that use it stop working. **Who depends on the bad code, and who asked you to change it?** If the fix is trivial, make it and carry on. If it is the user's own project with few users, propose a redesign. If it is someone else's, or many depend on it, carry on with the way it is.
