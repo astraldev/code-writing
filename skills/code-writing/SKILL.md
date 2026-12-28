@@ -64,9 +64,9 @@ A project's own `AGENTS.md`, `CLAUDE.md`, `.agents/` and lint config outrank thi
 
 | You will touch | Open |
 | --- | --- |
-| Any code | [`code.md`](./references/writer/code.md): "Any change", then your parts |
+| Any code | [`code.md`](./references/writer/code.md): "What every change needs", then your parts |
 | A new module, feature or refactor | [`architecture.md`](./references/writer/architecture.md) |
-| Any new file | [`architecture.md`](./references/writer/architecture.md): "The files" |
+| Any new file | [`architecture.md`](./references/writer/architecture.md): "Which file the code goes in" |
 | Components, dialogs, props, slots, a wrapper around a library | [`components.md`](./references/writer/components.md) |
 | State, stores, composables, hooks | [`state.md`](./references/writer/state.md) |
 | Names, constants | [`names.md`](./references/writer/names.md) |
