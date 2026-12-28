@@ -16,6 +16,7 @@ It lists added lines that may break a rule, new names, comments with the code be
 ## By reading the whole diff
 
 - [ ] Each written design answer is true of the diff, with a file and line.
+- [ ] The code fits what it is, a module or a site: folders, errors, imports and docs.
 - [ ] Only files and edits the request needs. Nothing the user deleted came back. No placeholder data.
 - [ ] Dead code is gone. A simplification removed more than it added.
 - [ ] Each new file, helper, constant, option and dependency earns its place and sits in the right module.
@@ -23,7 +24,7 @@ It lists added lines that may break a rule, new names, comments with the code be
 - [ ] Each comment the script lists is true of the code below it, and says what that code cannot. After an edit by script, the file was read again.
 - [ ] No function takes more than three parameters, maths aside, and settings are in a last `options` object.
 - [ ] Siblings with the same pattern were fixed.
-- [ ] Missing input throws, numeric inputs have a maximum, and batches validate before writing.
+- [ ] Missing input throws, or in a module throws in development and logs in production. Numeric inputs have a maximum, and batches validate before writing.
 - [ ] In a public library, new options have JSDoc and `@default`.
 - [ ] No JavaScript does what HTML or CSS can. Icon-only controls have labels, and ARIA follows real state.
 - [ ] UI was seen in a browser: phone width, both themes, WCAG AA contrast.

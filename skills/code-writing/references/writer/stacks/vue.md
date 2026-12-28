@@ -31,13 +31,13 @@ Use the newest API the installed Vue has.
 ## Where files go
 
 1. **Is this a block, a shared piece or a feature?** In a new project: `app/ui/` (or `app/components/ui/`), `app/components/`, and `app/features/<name>/`.
-2. **Would someone changing this feature find all of it in one folder?** Its components, stores, composables and core live together. A feature split between `components/` and its own folder is in two places.
+2. **Would someone changing this feature find all of it in one folder?** In a site, its components, stores, composables and core live together. A feature split between `components/` and its own folder is in two places.
 
 ## Passing things in
 
-1. **What does the caller vary?** Try them in this order:
-   - **Slot:** anything they see. Plain text can be both: a `title` prop for the common case, inside a `title` slot for the rest, `<slot name="title">{{ title }}</slot>`.
-   - **Event:** anything they do about it. The component says what happened and decides nothing. Emit, do not take a callback prop.
+1. **What does the caller vary?** Try them in this order, from the most freedom for the caller to the least:
+   - **Slot:** anything they see. They place what they want, how they want it, and the component never has to know about it or react to it. Plain text can be both: a `title` prop for the common case, inside a `title` slot for the rest, `<slot name="title">{{ title }}</slot>`.
+   - **Event:** anything they do about something built into the component, which they cannot control. The component says what happened and decides nothing. As a prop, this would mean passing a function into a component.
    - **Prop:** what is left, a value the component itself needs in order to work.
 2. **Could this name clash with the framework's?** Never declare a prop called `class`, `style` or `key`. Name the region: `contentClass`, `buttonClass`, default `''`, merged with `cn()` in a computed.
 3. **Is it a setting that affects every component?** Then the component reads it itself, as with reduced motion. A prop would make every caller repeat it.

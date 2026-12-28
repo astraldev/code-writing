@@ -25,6 +25,14 @@ Write the smallest correct change, on facts you checked, using what the platform
 
 If you do both in one session, finish the code first, then switch.
 
+## Is this a module or a site?
+
+Answer this first, because it changes the answers to the rest. Ask who can do something about it when the code is wrong.
+
+**A module runs inside code you will never see.** The people who installed it cannot edit it, and you cannot see how they call it or where they run it. So it assumes nothing about its surroundings and brings what it needs with it. What they see while calling it is all the help they get. A mistake in how it is called must reach the developer who made it, and must never take down their site in front of a visitor. Everything in it serves one purpose, so its files are sorted by what kind of thing they are, and any part of it may be the part someone relies on.
+
+**A site is the whole program.** You own every caller, know where it runs, and can change all of it today. So a mistake should stop it at once, while you are looking. The project's own setup can be relied on, and a guard against something that cannot happen only hides a fault. Its files are sorted by feature, because a feature is what you come back to change.
+
 ## Defend the design
 
 Before a feature, module, refactor or new file, open the question files for the parts you will touch, and read those in full. They are short.
@@ -55,7 +63,12 @@ Read every question, but write only the answers that decide something, three to 
 2. Who owns each value, rule and resource?
 3. If this is wrong, or the next feature comes, how many places change?
 
-**Then stop.** Show the design to whoever gave you the task and wait for their OK. If what they asked for conflicts with these rules, argue: say which rule, why it matters here, and what you would do instead. When you rule an option out, name what would make it possible and let them choose. Argue once, then follow their choice. Question whether a feature is worth building only when they sound unsure themselves. An agent that cannot wait for an answer puts the design and its objections at the top of its report. A small edit needs no plan and no stop.
+**Then ask: does this need the user's advice on how it is built?**
+
+- **No:** it is simple, the parts are the usual ones, and a wrong choice is cheap to change. Show the design in a few lines and carry on without waiting. Where a question file says to ask, take its suggestion, or the choice that is easiest to change later, and list what you picked in the hand-back.
+- **Yes:** it shapes what later work builds on, it is hard to undo, such as a public API, a data model or anything paid, or two readings of the request lead to different things. Show the design and wait for their OK.
+
+If what they asked for conflicts with these rules, argue: say which rule, why it matters here, and what you would do instead. When you rule an option out, name what would make it possible and let them choose. Argue once, then follow their choice. Question whether a feature is worth building only when they sound unsure themselves. An agent that cannot wait for an answer puts the design and its objections at the top of its report. A conflict with these rules always waits for an answer. A small edit needs no plan and no stop.
 
 Put the final answers in the hand-back.
 

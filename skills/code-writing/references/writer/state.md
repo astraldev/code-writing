@@ -8,7 +8,7 @@ Write down the answers that decide something. An answer you cannot give means th
 
 1. **Is it state, or can it be worked out from other state?** Work it out.
 2. **How long must it live?** The component, the visit, the device or the account. Say when it is cleared, too.
-3. **What can happen twice, late or out of order?** Say which one wins. A slow answer to an old question must not replace a newer one.
+3. **When a new request starts, what happens to the old one?** Cancel it, where it was made. Someone who searches "cat" and then "car" must never see the results for "cat" arrive last. What cannot be cancelled is ignored when it arrives.
 
 ## Store or composable
 
@@ -30,7 +30,7 @@ Write down the answers that decide something. An answer you cannot give means th
 
 ## Telling others
 
-1. **Who needs to know, and do I know them?** If I do, call their action: stores can call stores. If I do not, offer a way to subscribe, and let them come.
+1. **Would this store have to know what others do with the news?** It should not. When it changes something others need and cannot reach cleanly, it broadcasts that, and whoever is interested subscribes. An order store says the order is complete, and knows nothing about the cart, the email or the stats. When its own work needs one step from another store, it calls that store's action.
 2. **Is this a value or an event?** A value is watched. An event is sent once to whoever subscribed.
 
 ## Composable

@@ -17,11 +17,11 @@ Write down the answers that decide something. An existing project's own form beh
 ## Saving
 
 1. **Did it fail?** The form goes back to what they typed, never to the old values or an empty form, and says there was an error.
-2. **Was it the connection?** Nothing they typed is wrong, so also give them a way to send it again.
+2. **Was it the connection?** Nothing they typed is wrong, so say that there is no connection, and let them send it again once it is back.
 3. **Does it apply at once, like a switch?** Then it shows what was saved. When saving fails it goes back, and says so.
 4. **Did they skip?** Then skip. What they typed is not saved.
 
 ## Who owns it
 
 1. **Which component is this form in?** That one owns its rules. The fields do not know them.
-2. **Should this form be a shared block?** Almost never. Share the inputs, and write each form where it is used.
+2. **Is this form in two places?** Then it is a block, whatever the reason: a login form on a page and in a dialog is written once. Most forms are used in one part of the app and stay there, so do not make one a block before that. The inputs are always shared.

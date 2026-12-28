@@ -6,8 +6,9 @@ Write down the answers that decide something.
 
 ## When to write them
 
-1. **Does this project belong to the user, or is it new?** Then tests come first: write them, show the design and wait for the OK, then write the code. In any other project, follow how it already works.
-2. **Is this a bug fix?** It gets a test only when the bug could come back without anyone noticing. See that test fail on the old code.
+1. **Is this a new feature?** Build its base first, then test what is expected of it.
+2. **Is this a bug?** The test comes first. Write one that fails because of the bug, which proves the bug exists, then write the fix. A trivial fix whose bug could not come back unnoticed needs none.
+3. **Does the project already work another way?** Follow it.
 
 ## Fixed control points
 
@@ -21,7 +22,7 @@ A test holds on to a few named points in the interface, and nothing else. The ma
 
 1. **What should a person be able to rely on here?** On a website, test that in a real browser, through the control points. The name says it: "closing the page keeps the draft".
 2. **Is there logic a flow cannot pin down?** Test that directly, such as the edge cases of a calculation. Never test one behaviour in both places.
-3. **What does a library's caller do, and what will they get wrong?** Test both through the public API: the normal use, and each mistake that should throw or be refused.
+3. **What does a library's caller do, and what will they get wrong?** Test both through the public API: the normal use, and what each mistake does in development and in production.
 4. **Is it trivial?** `1 + 1` needs no test. Neither do getters, constants, or what the platform and libraries already promise.
 
 ## What to fake
@@ -30,7 +31,7 @@ A test holds on to a few named points in the interface, and nothing else. The ma
 
 ## When to run them
 
-Tests cost compute, and a run is wasted if the code is about to change. Ask in this order:
+Tests cost compute, and a run is wasted if the code is about to change. The one exception is a bug's own test, which runs once before the fix, to see it fail. For the rest, ask in this order:
 
 1. **Is every task we agreed on finished?** If not, do not run them yet.
 2. **Is the user still to review, or planning something else?** Then do not run them. Hand back, and say the tests have not run and what they wait for.

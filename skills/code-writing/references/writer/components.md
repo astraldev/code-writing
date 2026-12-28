@@ -8,7 +8,7 @@ Write down the answers that decide something. An answer you cannot give means th
 
 1. **Is it a building block?** A block is one idea, which means the same thing wherever it appears. An order's status, whether pending, paid or cancelled, is a block: the list, the order page and the receipt all show it. Markup that only means something on this page stays inline.
 2. **Does the platform or an existing component already do it?** Read the existing one's props, variants and defaults first, and use its own loading, close and link behaviour.
-3. **Is it the same thing with another behaviour?** One component with two behaviours: a row that is a link when it gets an address, and a button when it can be selected. The look then has one owner. The element is still the true one, `<a>` or `<button>`.
+3. **Do these two have the same purpose?** One component can look two ways. It should not do two different things that also look different: those are two components, and joining them makes both harder to extend. A row is still a row when it opens a page or can be selected, so it is one component, with the true element for each, `<a>` or `<button>`.
 4. **How many jobs does it do?** More than one, and it splits. Length alone is no reason.
 5. **Who uses it now?** Nothing is built for a caller who does not exist, since every visitor downloads it. This is stricter than for a utility.
 
@@ -22,7 +22,7 @@ Write down the answers that decide something. An answer you cannot give means th
 
 ## Wrap a library
 
-1. **Does someone who knows the library already know this?** Keep its names, defaults, value types and behaviour. An option it does not have needs a reason.
+1. **Could someone who knows the library use this without reading my docs?** Then it keeps the library's names, defaults, value types and behaviour. An option the library does not have needs a reason.
 2. **What will callers still need from it?** Re-export that, so they do not have to import the library themselves.
 
 ## Reach it from a test

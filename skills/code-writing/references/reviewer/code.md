@@ -42,7 +42,7 @@ The diff is what the user has to read and trust. Every unrequested line hides th
 
 A parallel implementation starts simpler, then drifts and misses the edge cases the original already handles. An abstraction has the opposite cost: every reader pays to look through it, so it has to save more than that.
 
-- **packages to prefer, unjs:** Prefer permissive licences and unjs (`citty`, `pathe`, `ufo`, `defu`, `consola`).
+- **packages to prefer, unjs:** Prefer permissive licences and unjs (`citty`, `ufo`, `defu`, `consola`).
 - **existing patterns, siblings:** Follow the closest existing feature in structure, naming, response shape, loading and error styling. Sibling kinds of one concept share an interface.
 - **library options over helpers:** When a library option covers a helper, use the option and delete the helper.
 - **repeated data, constants file:** Small repeated data stays inline. Extract it when it is large or every copy must change together.
@@ -133,7 +133,7 @@ A type is a promise the compiler checks for every caller. A cast or shim keeps t
 
 A loud failure is found on the first run. A quiet fallback ships, looks fine, and is debugged by someone else.
 
-- **required input, invalid input, throw:** Throw on missing or invalid required input, unsupported input and conflicting options.
+- **required input, invalid input, throw:** Throw on missing or invalid required input, unsupported input and conflicting options. A module others install throws in development and logs in production.
 - **fallbacks, defaults:** No made-up default, no `.find()` that ignores duplicates.
 - **needless guards:** Do not guard states that cannot happen, nobody observed, or the platform blocks (`:disabled`).
 - **unreachable branches:** If only a server or setup fault reaches a branch, log and move on.
@@ -148,7 +148,7 @@ A loud failure is found on the first run. A quiet fallback ships, looks fine, an
 - **shared budgets, totals:** Sum items that share a budget before checking it.
 - **error codes:** Error codes are one const object with a JSDoc line each.
 - **warnings:** Warnings name the symbol and config path, with a docs link where the terminal allows.
-- **production warnings:** In production, warn once and keep running on minor misuse.
+- **production warnings:** In production, a module logs misuse once and keeps running, so it never breaks the code that installed it.
 - **development warnings:** In development, warn on silent traps (mutated options, null targets, per-frame rebuilds).
 - **logger, log level:** Use the project's logger, at error level in production and debug in development.
 
