@@ -18,7 +18,7 @@ Check the diff against each line that applies.
 - **file placement, `shared`:** Put files with the domain they serve: not in `shared` for one side, not under a feature if generic.
 - **misc module, tiny constants:** Keep small 1-line literals used by 2-3 files inline where siblings live, never in a dedicated `constants/` file. Split multi-concern plugin/transform files one per concern.
 - **platform code, stubs:** Platform code gets its own folder (`src/macos/`), and stubs are real files.
-- **folders, kebab-case:** Shallow role folders (`commands/`, `providers/`, `store/`, `utils/`, `internal/`), kebab-case utility/store files, no loose files in large folders.
+- **folders, kebab-case:** A module has shallow folders by kind (`commands/`, `providers/`, `store/`, `utils/`, `internal/`), a site has one folder for each feature. Kebab-case utility and store files, no loose files in large folders.
 - **grouping files:** Group a multi-file component or helper-heavy feature in a folder; single-file components stay flat.
 - **exports per file:** Export at most two values per file (types exempt). A third signals two concerns or a class; cohesive low-level primitive toolkits may exceed two once trivial wrappers are evicted.
 - **splitting files:** Split files holding several concerns.

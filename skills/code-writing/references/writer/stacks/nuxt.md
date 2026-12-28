@@ -9,7 +9,7 @@ Write down the answers that decide something. [`vue.md`](./vue.md) applies too.
 
 ## Data
 
-1. **Which page needs this data?** Fetch it there, with `useFetch` or `useAsyncData` in the page.
+1. **Which page needs this data?** Fetch it there, with `useFetch` or `useAsyncData` in the page. Fetches inside nested components wait for each other, and the page is slower for it.
 2. **Does it have to pass through a store, or take several steps?** Then a composable does it. See [`state.md`](../state.md).
 3. **Should the page wait for it, or open first and show that it is loading?** That is the user's decision. Ask.
 

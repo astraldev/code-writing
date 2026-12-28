@@ -16,7 +16,7 @@ Write down the answers that decide something.
 
 ## Outside sources
 
-1. **Does this talk to a service that is not ours?** Then it is a class behind an interface, one class for each service, even when there is only one. This holds however small the class is: a table of addresses and request bodies does not replace it.
+1. **Does this talk to a service that is not ours?** Then it is a class behind an interface, one for each service, even when there is only one. Each class is the single place to manage its service, so changing Slack never opens the file for Google Sheets. This holds however small the class is: a table of addresses and request bodies puts them all in one file again.
 2. **Does the interface say what is done, and not how?** `send(person, message)`, never `url`, `apiKey` or `toBody`. A service with its own SDK or a second login step then fits without a change to the others.
 3. **Do the classes repeat a step?** Share that step in a function they call. A cache is another class with the same interface around the first.
 4. **What does the caller get when that service fails?** An error with a code, thrown. Never `{}`, and never cached.
