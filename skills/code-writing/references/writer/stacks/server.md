@@ -2,6 +2,10 @@
 
 Write down the answers that decide something.
 
+## Structure
+
+1. **Does the same person maintain the frontend?** Then sort the server the way the frontend is sorted, with the same feature names. Someone changing a feature then finds both halves by the same name.
+
 ## Route
 
 1. **Can I see three parts: validation, logic, response?** That is the whole route.

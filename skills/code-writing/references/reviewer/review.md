@@ -25,6 +25,10 @@ A finding is a real problem in correctness, runtime cost, types, duplication, sc
 
 Keep a project's workaround in that project. Do not make it a universal rule.
 
+## Auditing code that is already there
+
+An audit has no diff and no plan. Problems count however old they are, and the script has nothing to compare, so skip it. Start from what the code promises: read each public comment and doc page, and look for a case where the code does something else. Then compare siblings, since a case one of them handles is often missing in another.
+
 ## The report
 
 You report, and the session that gave the task fixes. If you are reviewing your own code, fix what you confirm.

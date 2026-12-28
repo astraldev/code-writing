@@ -4,7 +4,7 @@ An agent skill that makes a coding agent write, structure, style, test, and
 review code the way one developer does, not the way a model does by default. It
 covers universal coding principles, naming, types, errors, comments, CSS and
 HTML, UI components, tests, dependencies, tooling, code review, and stack rules
-for Vue, Nuxt, HTTP servers, and command-line tools.
+for Vue, Nuxt, Python, HTTP servers, and command-line tools.
 
 The rules come from real corrections across coding sessions and from the
 developer's own projects. Prose rules stay in `writing`
@@ -31,9 +31,10 @@ skills/code-writing/
       forms.md                    errors, buttons, saving
       motion.md                   when to animate, and how
       dependencies.md             adding a package
+      performance.md              measuring, avoidable work, code that runs all the time
       tests.md                    control points, what to test, when to run
       tooling.md                  preferred tools, scripts, hooks, CI, releases
-      stacks/                     Vue, Nuxt, servers, command-line tools
+      stacks/                     Vue, Nuxt, Python, servers, command-line tools
       examples/                   short pieces of real code, one file per kind
     reviewer/                     the same tree, holding the exact rules to check a diff against
       review.md                   how to review
