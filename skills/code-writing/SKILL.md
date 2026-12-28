@@ -25,6 +25,17 @@ Write the smallest correct change, on facts you checked, using what the platform
 
 If you do both in one session, finish the code first, then switch.
 
+## What the user said
+
+This developer writes short messages and means what they say. Take the words literally, because there is no hidden message in them.
+
+1. **Which thing do they mean?** "Move the icon" says what to do, but the app may have several icons. If more than one thing matches the words, ask which one, in one line.
+2. **Am I adding an instruction they did not give?** "Do it in checkout" says where to work, and checkout may be a folder, a branch or a feature. The sentence does not say that other code must stay as it is, or which file should own the result.
+3. **Which verb did they use?** "Edit" does not mean create a new one, and "reword" does not mean rewrite the page. Do what the verb says and nothing more.
+4. **Are they asking, or suggesting?** "Can we do this?" and "what is this file for?" ask for an answer, so answer and change nothing. "Should this not be a list?" suggests a change. If the suggestion is right, make the change without a long explanation. If it is wrong, reply "not really" and give the reason.
+5. **Does their message seem to rule out something I found in the code?** I have probably misread the message. Tell them what I found, and ask what they meant.
+6. **Can I find the answer in the code?** Then look there instead of asking. Ask only about what the developer alone can decide, in words they can follow without opening the code.
+
 ## Is this a module or a site?
 
 Answer this first, because it changes the answers to the rest. Ask who can do something about it when the code is wrong.
@@ -59,14 +70,24 @@ Open only the ones you touch.
 
 Read every question, but write only the answers that decide something, three to five lines in your plan. Always write these three:
 
-1. What path does it follow, in one line?
-2. Who owns each value, rule and resource?
-3. If this is wrong, or the next feature comes, how many places change?
+1. Which steps does it go through, from start to end, in one line?
+2. Which one file holds each value and each rule?
+3. Which feature is likely to be asked for next, and which files would it edit? If it edits more than one existing file, find a design where it adds a file instead, and build that one.
+
+### Compare two plans
+
+Do this before you build anything. Do it again each time a new message changes your plan, because that is when a good plan gets dropped.
+
+1. **Which parts does this feature pass through, from the lowest to the highest?** List them in order: the type, the code that holds the state, the request, the link, the component, the page. Next to each part, note the job it already does for the features that exist today.
+2. **Which steps of my plan does one of those parts already do for the others?** A plan to add gift cards on the checkout page may keep a list of cards, work out a total and show a "remove" button. The cart already does all three for discounts, so this plan builds them a second time.
+3. **What is the plan if that part does those steps?** Write this second plan, even when it edits shared code. For both plans, compare what each one adds and what each one builds again. One edited file is not the smaller change if that file repeats the work of two others.
+
+Show the user the plan you chose, and say in a line or two what the other one would have cost. If their words seem to rule out the better plan, show both and ask. If you are dropping a plan you already gave them, say so and wait.
 
 **Then ask: does this need the user's advice on how it is built?**
 
 - **No:** it is simple, the parts are the usual ones, and a wrong choice is cheap to change. Show the design in a few lines and carry on without waiting. Where a question file says to ask, take its suggestion, or the choice that is easiest to change later, and list what you picked in the hand-back.
-- **Yes:** it shapes what later work builds on, it is hard to undo, such as a public API, a data model or anything paid, or two readings of the request lead to different things. Show the design and wait for their OK.
+- **Yes:** it shapes what later work builds on, it is hard to undo, such as a public API, a data model or anything paid, or the words of the request are unclear. Show the design and wait for their OK.
 
 If what they asked for conflicts with these rules, argue: say which rule, why it matters here, and what you would do instead. When you rule an option out, name what would make it possible and let them choose. Argue once, then follow their choice. Question whether a feature is worth building only when they sound unsure themselves. An agent that cannot wait for an answer puts the design and its objections at the top of its report. A conflict with these rules always waits for an answer. A small edit needs no plan and no stop.
 
@@ -78,7 +99,7 @@ For the shape of a utility, store, composable, Vue component or server route, lo
 
 Command-line tools have a file in [`stacks/`](./references/writer/stacks/).
 
-Before handing back, open each file you made and read it again, as if someone else wrote it. Does it have one job? Does each name do only what it says, with no `find` that also deletes? Is one job handled in two files? Fix those first.
+Before handing back, open each file you made and read it again, as if someone else wrote it. Would two unrelated changes both edit it? Does each function do only what its name says, with no `find` that also deletes? Is one job split over two files? Fix those first.
 
 Then run `node <this skill>/scripts/check.mjs` from the project and judge every line it lists. Run it without reading its source: the output explains itself.
 

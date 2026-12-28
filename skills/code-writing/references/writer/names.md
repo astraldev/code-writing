@@ -7,7 +7,7 @@ Write down the answers that decide something.
 ## Any name
 
 1. **What does the story say here?** `if (isArticleInAnotherLanguage)` tells it. `if (isOther)` does not. A longer name that is clear beats a short one that needs the file around it.
-2. **Would it still be true for a second user of it?** Never name a general thing after its first caller.
+2. **Would the name still be right if a second feature used this?** Never name a general thing after the first code that called it.
 3. **Is there already a word for this in the project?** Use that word, spelled the same, everywhere.
 
 ## Yes or no

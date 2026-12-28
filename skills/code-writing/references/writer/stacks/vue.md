@@ -31,7 +31,7 @@ Use the newest API the installed Vue has.
 ## Where files go
 
 1. **Is this a block, a shared piece or a feature?** In a new project: `app/ui/` (or `app/components/ui/`), `app/components/`, and `app/features/<name>/`.
-2. **Would someone changing this feature find all of it in one folder?** In a site, its components, stores, composables and core live together. A feature split between `components/` and its own folder is in two places.
+2. **Would someone changing this feature find all of it in one folder?** In a site, its components, stores, composables and own logic live together, and what exists without the feature is in `core/`. A feature split between `components/` and its own folder is in two places.
 
 ## Passing things in
 
@@ -66,4 +66,4 @@ Use the newest API the installed Vue has.
 
 1. **Which system does this project use?** Follow it: BEM with scoped styles, or Tailwind with no new stylesheets.
 2. **Does a component have variants?** `cva`, or the project's `<tailwind>` block if the plugin is installed. Do not add the plugin for a few components.
-3. **Is it one class of difference?** Leave it in the markup.
+3. **Do the variants differ by one class?** Then leave that class in the markup.

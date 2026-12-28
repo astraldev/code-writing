@@ -103,7 +103,7 @@ A type is a promise the compiler checks for every caller. A cast or shim keeps t
 - **type errors, generics:** Fix the type at its source, generics first.
 - **casts, order to try:** When a value and its type disagree, try in order: `const a: A = {}`; plain `const a = {}`; `{} satisfies A`; `{} as A` when it is filled in later; `{} as const` when there is no type to give. Outside tests, a cast needs a one-line reason: `unknown` just validated, or a bug in a library's types.
 - **type augmentation:** Augment only after `tsc` reports the error.
-- **shims:** No ambient shims (`shims-vue.d.ts`), and zero type errors at hand-back.
+- **shims:** No ambient shims (`shims-vue.d.ts`), and no type error left in the code you changed.
 - **annotations:** Annotate exported objects or use the project's typed factory.
 - **`satisfies`:** `satisfies` only when annotating loses literal keys.
 - **`as const`:** `as const` last, never on computed values (`Record<Key, Value>`).
@@ -192,7 +192,7 @@ A fix for an unproven cause usually hides the bug and leaves it for every other 
 
 Code that should work and code seen working are different claims. The user acts on the second.
 
-- **verification, build, browser:** Once the work is settled, verify it on the real target: full workspace typecheck, production build, real browser, supported runtime.
+- **verification, build, browser:** Once the work is settled, verify it on the real target: a typecheck of the whole project if it is small, production build, real browser, supported runtime.
 - **weak proof, screenshots:** A 200, a Storybook story or a screenshot is not proof.
 - **non-breaking claims:** "Non-breaking" needs its own check.
 - **server behaviour:** Try a proposed server behaviour on real data before building it.
