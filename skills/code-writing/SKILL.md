@@ -44,6 +44,7 @@ Do this before you build anything. Do it again each time a new message changes y
 3. **For each thing you add, which existing part comes closest to doing it, and what stops you from extending that part?** Controls, helpers and options count too.
 4. **What is the plan if that part does those steps?** Write this second plan, even when it edits shared code. For both plans, compare what each one adds and what each one builds again. One edited file is not the smaller change if that file repeats the work of two others.
 5. **If no part does them yet, what is the smallest addition to a shared part that would halve the code outside it?** Then ask whether that addition names your feature. The shared part gets what any feature could use, and your feature keeps its own rule.
+6. **When the next feature comes, which files that are not its own will it have to edit?** Ask this most of all in an empty project, where there is nothing to reuse yet and the first feature easily becomes the core. A cart that has a field for discounts and a field for gift cards is edited again for every new kind. Name two features that could come next. Each should need its own files and one line that adds it. If one does not fit, writing that down settles nothing: change the design, or ask whether that feature is coming.
 
 Show the user the plan you chose, and say in a line or two what the other one would have cost. If their words seem to rule out the better plan, show both and ask. If you are dropping a plan you already gave them, say so and wait.
 
