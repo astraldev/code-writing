@@ -30,6 +30,53 @@ For Claude Code:
 ln -s "$PWD/skills/code-writing" ~/.claude/skills/code-writing
 ```
 
+## Hooks for Claude Code
+
+An agent can skip a skill, or read it and not apply it. Two hooks cover that:
+
+- **`plan.mjs`** holds back edits to code until a plan document covers them. A small edit
+  (at most 2 places and 30 lines, no new file) needs three short points. Anything else
+  needs a design plan. For that, the agent always reads `SKILL.md` and `code.md`, chooses
+  the other question files itself, and answers questions from each. The hook counts the real changes
+  since your last message, also those a shell command made. The documents are in a
+  temporary folder outside the project.
+- **`judge.mjs`** compares the files before and after each turn. When 30 lines of code
+  changed, or a file was added, a second agent (Sonnet) reads the change against the
+  questions. If it finds a real problem, the first agent is sent back, once. It runs the
+  `claude` command, so that has to be signed in.
+
+Both need a git repository. When one of them fails, it says so and lets the work through.
+Neither can tell good reasoning from bad. Put this in `~/.claude/settings.json`, with the
+path to your copy of the skill, and leave out the hook you do not want:
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      { "matcher": "clear|compact", "hooks": [{ "type": "command", "command": "node <skill>/scripts/hooks/plan.mjs" }] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [
+        { "type": "command", "command": "node <skill>/scripts/hooks/plan.mjs" },
+        { "type": "command", "command": "node <skill>/scripts/hooks/judge.mjs" }
+      ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Edit|Write|Bash", "hooks": [{ "type": "command", "command": "node <skill>/scripts/hooks/plan.mjs" }] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "node <skill>/scripts/hooks/plan.mjs" }] }
+    ],
+    "PostToolUseFailure": [
+      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "node <skill>/scripts/hooks/plan.mjs" }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "node <skill>/scripts/hooks/judge.mjs", "timeout": 300 }] }
+    ]
+  }
+}
+```
+
 ## How an agent uses it
 
 1. It reads `SKILL.md`, which says how to work with the developer: how to read a
