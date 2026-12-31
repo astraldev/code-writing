@@ -5,6 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { basename, dirname, join, relative, resolve } from "node:path"
+import { isFromDeveloper } from "./messages.mjs"
 import { describeNotes, openNotes } from "./notes.mjs"
 import { git, isRepository } from "./repository.mjs"
 import { compareSnapshots, takeSnapshot } from "./snapshot.mjs"
@@ -32,9 +33,12 @@ function reply(eventFields, otherFields = {}) {
 }
 
 function greet() {
+  // A plan stays current when a subagent reports back.
+  if (existsSync(baseFile) && !isFromDeveloper(input.prompt)) return
+
   const notes = openNotes(notesFolder, Date.now())
   const isFirst = !existsSync(introducedFile)
-  const reminder = `If this message leads to a code change, write or update its plan document first (${notes.small.path} for a small edit, or ${notes.plan.path}). Edits to code are held back until it covers them.`
+  const reminder = `Read the code-writing skill before you plan or write a spec, if you have not yet. If this message leads to a code change, write or update its plan document first (${notes.small.path} for a small edit, or ${notes.plan.path}). Edits to code are held back until it covers them.`
 
   mkdirSync(notesFolder, { recursive: true, mode: 0o700 })
   writeFileSync(introducedFile, "")

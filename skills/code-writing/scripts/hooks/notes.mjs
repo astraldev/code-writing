@@ -76,13 +76,15 @@ export function openNotes(folder, since) {
 
 /** How to write them. `limits` is what still counts as a small edit. */
 export function describeNotes({ small, plan }, limits) {
-  return `Code changes here start from a short plan document. It states decisions and facts about the code, a sentence or two for each point.
+  return `**Read the skill first.** Before you plan anything, whether a spec, a design or a change to code, read ${join(skillDir, "SKILL.md")}. For a new project, feature or refactor, also read ${join(skillDir, "references/writer/architecture.md")}. A spec settles the architecture, so check it against their questions before you show it.
+
+Code changes here start from a short plan document. It states decisions and facts about the code, a sentence or two for each point.
 
 **Small edit** (at most ${limits.places} places and ${limits.lines} lines, no new file): ${small.path}
 ${SMALL_QUESTIONS.map(question => `## ${question}`).join("\n")}
 
 **Any other change:** ${plan.path}
-1. Read ${join(skillDir, "SKILL.md")} and ${join(skillDir, "references/writer", FIXED_GUIDE)}.
+1. Read ${join(skillDir, "references/writer", FIXED_GUIDE)}.
 2. From the table in SKILL.md, choose and read the files this change needs, and only those. Name the ones you read.
 3. Give each question under "Compare two plans" a heading and an answer. Your own short wording is fine.
 4. Add at most three other questions, and only those that changed the plan.
