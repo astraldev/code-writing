@@ -30,55 +30,71 @@ For Claude Code:
 ln -s "$PWD/skills/code-writing" ~/.claude/skills/code-writing
 ```
 
-## Hooks for Claude Code
+## Turn on the hooks in Claude Code
 
-An agent can skip a skill, or read it and not apply it. Two hooks cover that:
+An agent can skip a skill, or read it and not apply it. The two hooks in this repo make it plan
+with the skill first, and have its work reviewed. A hook is a script that Claude Code runs at
+set points in a session.
 
-- **`plan.mjs`** tells the agent to read the skill before it plans or writes a spec, and holds
-  back edits to code until a plan document covers them. A small edit
-  (at most 2 places and 30 lines, no new file) needs three short points. Anything else
-  needs a design plan. For that, the agent always reads `SKILL.md` and `code.md`, chooses
-  the other question files itself, and answers questions from each. The hook counts the real changes
-  since your last message, also those a shell command made. The documents are in a
-  temporary folder outside the project.
-- **`judge.mjs`** compares the files before and after each turn. When 30 lines of code
-  changed, or a file was added, the agent may not finish until it has started a Sonnet
-  subagent, which reads the change against the questions. The agent then fixes what holds, and
-  its fixes are not reviewed again. If it is told twice and starts no review, the work goes
-  through and you get a warning.
+- `plan.mjs` tells the agent to read the skill before it plans, and blocks edits to code until
+  a plan is written. The plan answers the questions under "Compare two plans" in `SKILL.md`.
+  An edit with no new file, in at most 2 places and 30 lines, needs three short answers instead.
+- `judge.mjs` stops the agent from finishing until a second agent has reviewed the change. It
+  does this when a turn changes at least 30 lines of code or adds a code file. The second agent
+  is a Sonnet subagent. The first agent then fixes the findings that hold.
 
-Both need a git repository. When one of them fails, it says so and lets the work through.
-Neither can tell good reasoning from bad. Put this in `~/.claude/settings.json`, with the
-path to your copy of the skill, and leave out the hook you do not want:
+1. Add the hooks to `~/.claude/settings.json`. If the file already has a `"hooks"` key, add these
+   entries inside it, because a second `"hooks"` key would replace the first.
 
-```json
-{
-  "hooks": {
-    "SessionStart": [
-      { "matcher": "clear|compact", "hooks": [{ "type": "command", "command": "node <skill>/scripts/hooks/plan.mjs" }] }
-    ],
-    "UserPromptSubmit": [
-      { "hooks": [
-        { "type": "command", "command": "node <skill>/scripts/hooks/plan.mjs" },
-        { "type": "command", "command": "node <skill>/scripts/hooks/judge.mjs" }
-      ] }
-    ],
-    "PreToolUse": [
-      { "matcher": "Edit|Write|Bash", "hooks": [{ "type": "command", "command": "node <skill>/scripts/hooks/plan.mjs" }] },
-      { "matcher": "Agent|Read", "hooks": [{ "type": "command", "command": "node <skill>/scripts/hooks/judge.mjs" }] }
-    ],
-    "PostToolUse": [
-      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "node <skill>/scripts/hooks/plan.mjs" }] }
-    ],
-    "PostToolUseFailure": [
-      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "node <skill>/scripts/hooks/plan.mjs" }] }
-    ],
-    "Stop": [
-      { "hooks": [{ "type": "command", "command": "node <skill>/scripts/hooks/judge.mjs" }] }
-    ]
-  }
-}
-```
+   <details>
+   <summary>The settings for both hooks</summary>
+
+   ```json
+   {
+     "hooks": {
+       "SessionStart": [
+         { "matcher": "clear|compact", "hooks": [{ "type": "command", "command": "node ~/.claude/skills/code-writing/scripts/hooks/plan.mjs" }] }
+       ],
+       "UserPromptSubmit": [
+         { "hooks": [
+           { "type": "command", "command": "node ~/.claude/skills/code-writing/scripts/hooks/plan.mjs" },
+           { "type": "command", "command": "node ~/.claude/skills/code-writing/scripts/hooks/judge.mjs" }
+         ] }
+       ],
+       "PreToolUse": [
+         { "matcher": "Edit|Write|Bash", "hooks": [{ "type": "command", "command": "node ~/.claude/skills/code-writing/scripts/hooks/plan.mjs" }] },
+         { "matcher": "Agent|Read", "hooks": [{ "type": "command", "command": "node ~/.claude/skills/code-writing/scripts/hooks/judge.mjs" }] }
+       ],
+       "PostToolUse": [
+         { "matcher": "Bash", "hooks": [{ "type": "command", "command": "node ~/.claude/skills/code-writing/scripts/hooks/plan.mjs" }] }
+       ],
+       "PostToolUseFailure": [
+         { "matcher": "Bash", "hooks": [{ "type": "command", "command": "node ~/.claude/skills/code-writing/scripts/hooks/plan.mjs" }] }
+       ],
+       "Stop": [
+         { "hooks": [{ "type": "command", "command": "node ~/.claude/skills/code-writing/scripts/hooks/judge.mjs" }] }
+       ]
+     }
+   }
+   ```
+
+   </details>
+
+2. Change the path in every command if the skill is not in `~/.claude/skills/code-writing`. To
+   use one hook, delete the entries that name the other.
+
+3. Check that the hooks run. Start a new session in a git repository and send "Add a file
+   `hello.js` that prints hello". In the chat, the agent writes a `plan.md` before `hello.js`, and
+   starts a subagent before it finishes.
+
+> [!NOTE]
+> The hooks do nothing outside a git repository. A hook that fails shows a warning and lets the
+> work through. So does `judge.mjs` when the agent ignores it twice.
+>
+> The hooks check that a plan and a review exist, not that they are right. Read the change
+> yourself before you merge it.
+>
+> Each review uses tokens. A review of a new 5-line file used about 54,000.
 
 ## How an agent uses it
 
